@@ -2,28 +2,28 @@
   "total_ingested": 0,
   "fangsung:日本AV": {
     "max_pages": 360,
-    "current_page": 7,
-    "remaining_pages": 355
+    "current_page": 8,
+    "remaining_pages": 354
   },
   "fangsung:台湾": {
     "max_pages": 249,
-    "current_page": 8,
-    "remaining_pages": 243
+    "current_page": 9,
+    "remaining_pages": 242
   },
   "fangsung:中国AV": {
     "max_pages": 79,
-    "current_page": 16,
-    "remaining_pages": 65
+    "current_page": 31,
+    "remaining_pages": 64
   },
   "fangsung:国产": {
     "max_pages": 82,
-    "current_page": 7,
-    "remaining_pages": 77
+    "current_page": 8,
+    "remaining_pages": 76
   },
   "fangsung:欧美": {
-    "max_pages": 50,
-    "current_page": 26,
-    "remaining_pages": 45
+    "max_pages": 30,
+    "current_page": 31,
+    "remaining_pages": 25
   },
   "fangsung:韩国": {
     "max_pages": 4,
@@ -50,5 +50,5 @@
     "current_page": 2,
     "remaining_pages": 50
   },
-  "timestamp": "2026-11-29 13:58:23"
+  "timestamp": "2026-11-29 18:29:00"
 }

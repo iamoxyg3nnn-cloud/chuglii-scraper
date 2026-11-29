@@ -1,13 +1,13 @@
 {
   "spicymms": {
-    "max_pages": 441,
+    "max_pages": 442,
     "stall_count": 0,
-    "current_page": 37
+    "current_page": 38
   },
   "desi49": {
     "max_pages": 460,
     "stall_count": 0,
-    "current_page": 37
+    "current_page": 38
   },
   "mydesi": {
     "max_pages": 60,
@@ -17,8 +17,8 @@
   "indianbfclips": {
     "max_pages": 1212,
     "stall_count": 0,
-    "current_page": 37
+    "current_page": 38
   },
-  "total_ingested": 4116,
-  "timestamp": "2026-11-28 22:08:23"
+  "total_ingested": 4170,
+  "timestamp": "2026-11-29 03:21:18"
 }

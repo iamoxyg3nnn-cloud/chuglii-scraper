@@ -2,55 +2,55 @@
   "total_ingested": 0,
   "madouer:1": {
     "max_pages": 1165,
-    "current_page": 19
+    "current_page": 20
   },
   "madouer:3": {
     "max_pages": 962,
-    "current_page": 18
+    "current_page": 19
   },
   "madouer:4": {
     "max_pages": 283,
-    "current_page": 18
+    "current_page": 19
   },
   "madouer:5": {
     "max_pages": 2361,
-    "current_page": 17
+    "current_page": 18
   },
   "madouer:6": {
     "max_pages": 100,
-    "current_page": 15
+    "current_page": 16
   },
   "madouer:7": {
     "max_pages": 50,
-    "current_page": 15
+    "current_page": 16
   },
   "madouer:8": {
     "max_pages": 50,
-    "current_page": 14
+    "current_page": 15
   },
   "madouer:9": {
     "max_pages": 50,
-    "current_page": 14
+    "current_page": 15
   },
   "madouer:10": {
     "max_pages": 50,
-    "current_page": 14
+    "current_page": 15
   },
   "madouer:11": {
-    "max_pages": 50,
+    "max_pages": 12,
     "current_page": 13
   },
   "madouer:12": {
     "max_pages": 50,
-    "current_page": 14
+    "current_page": 15
   },
   "madouer:13": {
     "max_pages": 86,
-    "current_page": 14
+    "current_page": 15
   },
   "madouer:14": {
     "max_pages": 101,
-    "current_page": 14
+    "current_page": 15
   },
   "madouer:15": {
     "max_pages": 8,
@@ -58,7 +58,7 @@
   },
   "madouer:16": {
     "max_pages": 50,
-    "current_page": 14
+    "current_page": 15
   },
   "madouer:17": {
     "max_pages": 5,
@@ -66,19 +66,19 @@
   },
   "madouer:18": {
     "max_pages": 58,
-    "current_page": 14
+    "current_page": 15
   },
   "madouer:22": {
     "max_pages": 601,
-    "current_page": 14
+    "current_page": 15
   },
   "madouer:31": {
     "max_pages": 164,
-    "current_page": 14
+    "current_page": 15
   },
   "madouer:32": {
     "max_pages": 157,
-    "current_page": 13
+    "current_page": 14
   },
   "dasj91:aifl": {
     "max_pages": 19,
@@ -86,35 +86,35 @@
   },
   "dasj91:rmbg": {
     "max_pages": 59,
-    "current_page": 13
+    "current_page": 14
   },
   "dasj91:jxth": {
     "max_pages": 50,
-    "current_page": 13
+    "current_page": 14
   },
   "dasj91:ldcz": {
     "max_pages": 54,
-    "current_page": 13
+    "current_page": 14
   },
   "dasj91:qwys": {
     "max_pages": 50,
-    "current_page": 13
+    "current_page": 14
   },
   "madouhd:cate3": {
     "max_pages": 234,
-    "current_page": 4
+    "current_page": 5
   },
   "madouhd:cate4": {
     "max_pages": 147,
-    "current_page": 4
+    "current_page": 5
   },
   "madouhd:cate5": {
     "max_pages": 50,
-    "current_page": 4
+    "current_page": 5
   },
   "madouhd:cate6": {
     "max_pages": 50,
-    "current_page": 4
+    "current_page": 5
   },
   "madouhd:cate8": {
     "max_pages": 510,
@@ -122,35 +122,35 @@
   },
   "madouhd:cate11": {
     "max_pages": 50,
-    "current_page": 4
+    "current_page": 5
   },
   "madouhd:cate12": {
     "max_pages": 50,
-    "current_page": 4
+    "current_page": 5
   },
   "madouhd:cate13": {
     "max_pages": 286,
-    "current_page": 4
+    "current_page": 5
   },
   "madouhd:cate14": {
     "max_pages": 514,
-    "current_page": 4
+    "current_page": 5
   },
   "madouhd:cate15": {
     "max_pages": 389,
-    "current_page": 4
+    "current_page": 5
   },
   "madouhd:cate17": {
     "max_pages": 51,
-    "current_page": 4
+    "current_page": 5
   },
   "madouhd:cate18": {
     "max_pages": 249,
-    "current_page": 4
+    "current_page": 5
   },
   "madouhd:cate19": {
     "max_pages": 50,
-    "current_page": 4
+    "current_page": 5
   },
   "madouhd:cate20": {
     "max_pages": 108,
@@ -158,15 +158,15 @@
   },
   "madouhd:cate21": {
     "max_pages": 50,
-    "current_page": 3
+    "current_page": 4
   },
   "madouhd:cate22": {
     "max_pages": 50,
-    "current_page": 4
+    "current_page": 5
   },
   "madouhd:cate23": {
     "max_pages": 50,
-    "current_page": 4
+    "current_page": 5
   },
   "madouhd:cate24": {
     "max_pages": 50,
@@ -712,5 +712,5 @@
     "max_pages": 4097,
     "current_page": 4
   },
-  "timestamp": "2026-11-29 01:37:08"
+  "timestamp": "2026-11-29 06:48:27"
 }

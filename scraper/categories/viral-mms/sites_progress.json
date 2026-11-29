@@ -5,12 +5,12 @@
       "site": "desi49",
       "errors": 0,
       "status": "completed",
-      "upserted": 52,
+      "upserted": 50,
       "last_error": null,
-      "finished_at": "2026-11-28T17:26:27.213623+00:00",
+      "finished_at": "2026-11-28T22:08:04.258088+00:00",
       "items_found": 56,
-      "current_page": 35,
-      "skipped_dead": 4,
+      "current_page": 36,
+      "skipped_dead": 6,
       "pages_crawled": 1,
       "skipped_unresolved": 0
     },
@@ -18,12 +18,12 @@
       "site": "mydesi",
       "errors": 0,
       "status": "completed",
-      "upserted": 10,
+      "upserted": 17,
       "last_error": null,
-      "finished_at": "2026-11-28T17:26:33.000770+00:00",
+      "finished_at": "2026-11-28T22:08:11.748665+00:00",
       "items_found": 56,
-      "current_page": 28,
-      "skipped_dead": 46,
+      "current_page": 29,
+      "skipped_dead": 39,
       "pages_crawled": 1,
       "skipped_unresolved": 0
     },
@@ -33,9 +33,9 @@
       "status": "completed",
       "upserted": 17,
       "last_error": null,
-      "finished_at": "2026-11-28T17:24:27.788569+00:00",
+      "finished_at": "2026-11-28T22:07:17.087478+00:00",
       "items_found": 20,
-      "current_page": 35,
+      "current_page": 36,
       "skipped_dead": 0,
       "pages_crawled": 1,
       "skipped_unresolved": 0
@@ -46,9 +46,9 @@
       "status": "completed",
       "upserted": 20,
       "last_error": null,
-      "finished_at": "2026-11-28T17:26:41.470218+00:00",
+      "finished_at": "2026-11-28T22:08:23.136814+00:00",
       "items_found": 20,
-      "current_page": 35,
+      "current_page": 36,
       "skipped_dead": 0,
       "pages_crawled": 1,
       "skipped_unresolved": 0
@@ -61,11 +61,11 @@
     "mydesi",
     "indianbfclips"
   ],
-  "updated_at": "2026-11-28T17:26:41.690269+00:00",
+  "updated_at": "2026-11-28T22:08:23.499864+00:00",
   "failed_sites": [],
   "degraded_sites": [],
-  "finished_at": "2026-11-28T17:26:41.690246+00:00",
+  "finished_at": "2026-11-28T22:08:23.499840+00:00",
   "totals": {
-    "upserted": 111
+    "upserted": 107
   }
 }

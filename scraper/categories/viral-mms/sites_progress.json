@@ -5,12 +5,12 @@
       "site": "desi49",
       "errors": 0,
       "status": "completed",
-      "upserted": 1,
+      "upserted": 0,
       "last_error": null,
-      "finished_at": "2026-12-01T03:44:15.463255+00:00",
+      "finished_at": "2026-12-01T08:35:14.587769+00:00",
       "items_found": 56,
-      "current_page": 47,
-      "skipped_dead": 55,
+      "current_page": 48,
+      "skipped_dead": 56,
       "pages_crawled": 1,
       "skipped_unresolved": 0
     },
@@ -18,12 +18,12 @@
       "site": "mydesi",
       "errors": 0,
       "status": "completed",
-      "upserted": 30,
+      "upserted": 21,
       "last_error": null,
-      "finished_at": "2026-12-01T03:44:23.243122+00:00",
+      "finished_at": "2026-12-01T08:35:21.963220+00:00",
       "items_found": 56,
-      "current_page": 38,
-      "skipped_dead": 26,
+      "current_page": 39,
+      "skipped_dead": 35,
       "pages_crawled": 1,
       "skipped_unresolved": 0
     },
@@ -31,11 +31,11 @@
       "site": "spicymms",
       "errors": 0,
       "status": "completed",
-      "upserted": 20,
+      "upserted": 17,
       "last_error": null,
-      "finished_at": "2026-12-01T03:43:59.414528+00:00",
+      "finished_at": "2026-12-01T08:34:49.596056+00:00",
       "items_found": 20,
-      "current_page": 47,
+      "current_page": 48,
       "skipped_dead": 0,
       "pages_crawled": 1,
       "skipped_unresolved": 0
@@ -44,11 +44,11 @@
       "site": "indianbfclips",
       "errors": 0,
       "status": "completed",
-      "upserted": 18,
+      "upserted": 13,
       "last_error": null,
-      "finished_at": "2026-12-01T03:44:36.642973+00:00",
+      "finished_at": "2026-12-01T08:35:35.523963+00:00",
       "items_found": 20,
-      "current_page": 47,
+      "current_page": 48,
       "skipped_dead": 0,
       "pages_crawled": 1,
       "skipped_unresolved": 0
@@ -61,11 +61,11 @@
     "mydesi",
     "indianbfclips"
   ],
-  "updated_at": "2026-12-01T03:44:36.865868+00:00",
+  "updated_at": "2026-12-01T08:35:35.997048+00:00",
   "failed_sites": [],
   "degraded_sites": [],
-  "finished_at": "2026-12-01T03:44:36.865843+00:00",
+  "finished_at": "2026-12-01T08:35:35.997021+00:00",
   "totals": {
-    "upserted": 71
+    "upserted": 63
   }
 }

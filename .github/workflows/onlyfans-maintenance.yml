@@ -2,7 +2,7 @@ name: OnlyFans Maintenance (sweep, revalidate, health)
 
 # Why this is a SEPARATE workflow and not a step in scrapers-auto-sync.yml:
 #
-# The fleet runs a 300-minute daemon inside a job whose timeout is 355 minutes.
+# The fleet runs a 280-minute daemon inside a job whose timeout is 325 minutes.
 # The onlyfans maintenance steps used to run AFTER that daemon, so
 # daemon (300) + sweep (60) = 360 minutes exceeded the timeout and they could
 # never complete. The workflow-watchman also cancels fleet runs around the
@@ -27,7 +27,7 @@ on:
       revalidate_limit:
         description: "Rows to re-probe per source"
         required: false
-        default: "200"
+        default: "1500"
 
 permissions:
   contents: read

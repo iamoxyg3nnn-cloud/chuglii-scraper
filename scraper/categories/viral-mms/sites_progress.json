@@ -7,9 +7,9 @@
       "status": "completed",
       "upserted": 0,
       "last_error": null,
-      "finished_at": "2026-12-01T18:42:13.187382+00:00",
+      "finished_at": "2026-12-01T23:45:37.994581+00:00",
       "items_found": 56,
-      "current_page": 50,
+      "current_page": 51,
       "skipped_dead": 56,
       "pages_crawled": 1,
       "skipped_unresolved": 0
@@ -18,12 +18,12 @@
       "site": "mydesi",
       "errors": 0,
       "status": "completed",
-      "upserted": 20,
+      "upserted": 0,
       "last_error": null,
-      "finished_at": "2026-12-01T18:42:20.848765+00:00",
+      "finished_at": "2026-12-01T23:45:46.410152+00:00",
       "items_found": 56,
-      "current_page": 41,
-      "skipped_dead": 36,
+      "current_page": 42,
+      "skipped_dead": 56,
       "pages_crawled": 1,
       "skipped_unresolved": 0
     },
@@ -31,11 +31,11 @@
       "site": "spicymms",
       "errors": 0,
       "status": "completed",
-      "upserted": 16,
+      "upserted": 19,
       "last_error": null,
-      "finished_at": "2026-12-01T18:41:44.070558+00:00",
+      "finished_at": "2026-12-01T23:45:26.570451+00:00",
       "items_found": 20,
-      "current_page": 50,
+      "current_page": 51,
       "skipped_dead": 0,
       "pages_crawled": 1,
       "skipped_unresolved": 0
@@ -46,9 +46,9 @@
       "status": "completed",
       "upserted": 20,
       "last_error": null,
-      "finished_at": "2026-12-01T18:42:31.407270+00:00",
+      "finished_at": "2026-12-01T23:45:56.072081+00:00",
       "items_found": 20,
-      "current_page": 50,
+      "current_page": 51,
       "skipped_dead": 0,
       "pages_crawled": 1,
       "skipped_unresolved": 0
@@ -61,11 +61,11 @@
     "mydesi",
     "indianbfclips"
   ],
-  "updated_at": "2026-12-01T18:42:31.890845+00:00",
+  "updated_at": "2026-12-01T23:45:56.436110+00:00",
   "failed_sites": [],
   "degraded_sites": [],
-  "finished_at": "2026-12-01T18:42:31.890819+00:00",
+  "finished_at": "2026-12-01T23:45:56.436085+00:00",
   "totals": {
-    "upserted": 60
+    "upserted": 41
   }
 }

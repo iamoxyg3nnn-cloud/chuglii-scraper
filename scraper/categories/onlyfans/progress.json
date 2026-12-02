@@ -1,13 +1,13 @@
 {
-  "status": "completed",
+  "status": "failed",
   "sites": {
     "uncutx": {
       "site": "uncutx",
-      "mode": "resume",
-      "status": "completed",
-      "start_page": 3,
-      "end_page": 3,
-      "current_page": 2,
+      "mode": "new_only",
+      "status": "failed",
+      "start_page": 1,
+      "end_page": 1,
+      "current_page": 0,
       "pages_crawled": 0,
       "items_found": 0,
       "items_new": 0,
@@ -16,28 +16,28 @@
       "skipped_unresolved": 0,
       "upserted": 0,
       "errors": 0,
-      "last_error": null,
-      "started_at": "2026-12-01T18:45:26.298329+00:00",
-      "finished_at": "2026-12-01T18:45:27.089480+00:00"
+      "last_error": "uncutx: no anon key. Set UNCUTX_ANON_KEY or make the bundle /assets/index-*.js reachable (the site's public key is embedded there).",
+      "started_at": "2026-12-01T23:48:29.474227+00:00",
+      "finished_at": null
     },
     "sheeshfans": {
       "site": "sheeshfans",
       "mode": "resume",
       "status": "completed",
-      "start_page": 442,
-      "end_page": 442,
-      "current_page": 442,
+      "start_page": 443,
+      "end_page": 443,
+      "current_page": 443,
       "pages_crawled": 1,
       "items_found": 20,
-      "items_new": 3,
+      "items_new": 5,
       "items_merged": 0,
-      "skipped_known": 17,
+      "skipped_known": 15,
       "skipped_unresolved": 0,
-      "upserted": 3,
+      "upserted": 5,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-01T18:45:06.229273+00:00",
-      "finished_at": "2026-12-01T18:45:13.418470+00:00"
+      "started_at": "2026-12-01T23:48:20.946582+00:00",
+      "finished_at": "2026-12-01T23:48:29.037847+00:00"
     },
     "borntobefuck": {
       "site": "borntobefuck",
@@ -55,27 +55,27 @@
       "upserted": 0,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-01T18:45:33.887710+00:00",
-      "finished_at": "2026-12-01T18:45:39.739419+00:00"
+      "started_at": "2026-12-01T23:50:09.506478+00:00",
+      "finished_at": "2026-12-01T23:50:15.615378+00:00"
     },
     "influencersgonewild": {
       "site": "influencersgonewild",
       "mode": "resume",
       "status": "completed",
-      "start_page": 442,
-      "end_page": 442,
-      "current_page": 442,
+      "start_page": 443,
+      "end_page": 443,
+      "current_page": 443,
       "pages_crawled": 1,
       "items_found": 14,
-      "items_new": 9,
+      "items_new": 12,
       "items_merged": 0,
-      "skipped_known": 1,
+      "skipped_known": 2,
       "skipped_unresolved": 0,
-      "upserted": 9,
+      "upserted": 12,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-01T18:44:49.545215+00:00",
-      "finished_at": "2026-12-01T18:45:04.772938+00:00"
+      "started_at": "2026-12-01T23:47:57.857207+00:00",
+      "finished_at": "2026-12-01T23:48:19.553463+00:00"
     }
   },
   "started_at": "2026-11-23T18:25:28.119231+00:00",
@@ -88,11 +88,13 @@
   ],
   "pages_per_site": 1,
   "dry_run": true,
-  "updated_at": "2026-12-01T18:45:40.132851+00:00",
-  "finished_at": "2026-12-01T18:45:40Z",
+  "updated_at": "2026-12-01T23:50:15.982127+00:00",
+  "finished_at": "2026-12-01T23:50:15Z",
   "totals": {
-    "upserted": 12
+    "upserted": 18
   },
-  "failed_sites": [],
+  "failed_sites": [
+    "uncutx"
+  ],
   "degraded_sites": []
 }

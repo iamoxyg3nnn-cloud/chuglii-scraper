@@ -17,27 +17,27 @@
       "upserted": 0,
       "errors": 0,
       "last_error": "uncutx: no anon key. Set UNCUTX_ANON_KEY or make the bundle /assets/index-*.js reachable (the site's public key is embedded there).",
-      "started_at": "2026-12-01T23:48:29.474227+00:00",
+      "started_at": "2026-12-02T04:32:02.220887+00:00",
       "finished_at": null
     },
     "sheeshfans": {
       "site": "sheeshfans",
       "mode": "resume",
       "status": "completed",
-      "start_page": 443,
-      "end_page": 443,
-      "current_page": 443,
+      "start_page": 444,
+      "end_page": 444,
+      "current_page": 444,
       "pages_crawled": 1,
       "items_found": 20,
-      "items_new": 5,
+      "items_new": 20,
       "items_merged": 0,
-      "skipped_known": 15,
+      "skipped_known": 0,
       "skipped_unresolved": 0,
-      "upserted": 5,
+      "upserted": 20,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-01T23:48:20.946582+00:00",
-      "finished_at": "2026-12-01T23:48:29.037847+00:00"
+      "started_at": "2026-12-02T04:31:42.830020+00:00",
+      "finished_at": "2026-12-02T04:32:01.904674+00:00"
     },
     "borntobefuck": {
       "site": "borntobefuck",
@@ -55,27 +55,27 @@
       "upserted": 0,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-01T23:50:09.506478+00:00",
-      "finished_at": "2026-12-01T23:50:15.615378+00:00"
+      "started_at": "2026-12-02T04:40:25.678859+00:00",
+      "finished_at": "2026-12-02T04:40:31.555316+00:00"
     },
     "influencersgonewild": {
       "site": "influencersgonewild",
       "mode": "resume",
       "status": "completed",
-      "start_page": 443,
-      "end_page": 443,
-      "current_page": 443,
+      "start_page": 444,
+      "end_page": 444,
+      "current_page": 444,
       "pages_crawled": 1,
       "items_found": 14,
-      "items_new": 12,
+      "items_new": 4,
       "items_merged": 0,
       "skipped_known": 2,
       "skipped_unresolved": 0,
-      "upserted": 12,
+      "upserted": 4,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-01T23:47:57.857207+00:00",
-      "finished_at": "2026-12-01T23:48:19.553463+00:00"
+      "started_at": "2026-12-02T04:31:24.793064+00:00",
+      "finished_at": "2026-12-02T04:31:41.507225+00:00"
     }
   },
   "started_at": "2026-11-23T18:25:28.119231+00:00",
@@ -88,10 +88,10 @@
   ],
   "pages_per_site": 1,
   "dry_run": true,
-  "updated_at": "2026-12-01T23:50:15.982127+00:00",
-  "finished_at": "2026-12-01T23:50:15Z",
+  "updated_at": "2026-12-02T04:40:32.240149+00:00",
+  "finished_at": "2026-12-02T04:40:32Z",
   "totals": {
-    "upserted": 18
+    "upserted": 25
   },
   "failed_sites": [
     "uncutx"

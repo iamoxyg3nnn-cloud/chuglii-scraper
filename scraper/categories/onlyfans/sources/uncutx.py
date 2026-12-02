@@ -30,6 +30,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 from scraper import net as _net
+from scraper.categories.onlyfans.sources.errors import SourceUnavailable
 from scraper.categories.onlyfans.stream_check import verify_stream
 
 BASE_URL = "https://uncut-x.com"
@@ -64,7 +65,15 @@ def _extract_anon_from_bundle() -> Optional[str]:
         index = _net.fetch(BASE_URL + "/", retries=1)
         if not index or index.status != 200:
             return None
-        assets = re.findall(r"/assets/[A-Za-z0-9._-]+\.js", index.html_content)
+        html = index.html_content or ""
+        assets = re.findall(r"/assets/[A-Za-z0-9._-]+\.js", html)
+        if not assets and re.search(r"\bmaintenance\b", html, re.IGNORECASE):
+            # The site replaces its SPA with a static "under maintenance" page
+            # (seen 2026-12-02). There is no bundle to read the key from, so
+            # treat it as temporarily unavailable, not as a scraping failure.
+            raise SourceUnavailable(
+                "uncutx: site is in maintenance mode (no SPA bundle to read the anon key from)"
+            )
         for asset in assets[:4]:
             bundle = _net.fetch(BASE_URL + asset, retries=1)
             if not bundle or bundle.status != 200:
@@ -75,6 +84,8 @@ def _extract_anon_from_bundle() -> Optional[str]:
             )
             if m:
                 return m.group(1)
+    except SourceUnavailable:
+        raise
     except Exception:
         pass
     return None

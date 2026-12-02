@@ -123,6 +123,20 @@ def test_cursor_retry_holds_then_releases_unresolved_page():
     assert progress.cursor_retry_state(stall_count=7, unresolved=0) == (0, False)
 
 
+def test_finalize_status_treats_unavailable_source_as_degraded():
+    """Third-party maintenance (uncutx) must not fail the whole feed."""
+    state = {
+        "sites": {
+            "uncutx": {"status": "unavailable", "last_error": "maintenance mode"},
+            "sheeshfans": {"status": "completed"},
+        }
+    }
+
+    assert progress.finalize_status(state, []) == "partial"
+    assert state["degraded_sites"] == ["uncutx"]
+    assert state["failed_sites"] == []
+
+
 def test_finalize_status_reports_partial_without_hiding_isolated_failures():
     state = {
         "sites": {

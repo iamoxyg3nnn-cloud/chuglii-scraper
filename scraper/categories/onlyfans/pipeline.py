@@ -37,9 +37,11 @@ for p in [str(PROJECT_ROOT), str(SCRAPER_DIR), str(CURRENT_DIR)]:
 try:
     from scraper.categories.onlyfans.polish import polish_onlyfans_record
     from scraper.categories.onlyfans.sources import SOURCES
+    from scraper.categories.onlyfans.sources.errors import SourceUnavailable
 except ImportError:
     from polish import polish_onlyfans_record
     from sources import SOURCES
+    from sources.errors import SourceUnavailable
 
 from scrapling import Fetcher
 
@@ -525,6 +527,11 @@ def run_unified_pipeline(
                 site_status = "failed"
             checkpoint_state = progress.setdefault("sites", {}).setdefault(site, {})
             checkpoint_state["status"] = site_status
+        except SourceUnavailable as exc:
+            # Upstream maintenance/block: degrade the site, do not fail the run.
+            progress.setdefault("sites", {}).setdefault(site, {})["status"] = "unavailable"
+            progress["sites"][site]["last_error"] = str(exc)
+            print(f"[~] OnlyFans site [{site}] unavailable; skipping: {exc}")
         except Exception as exc:
             failed_sites.append(site)
             progress.setdefault("sites", {}).setdefault(site, {})["status"] = "failed"

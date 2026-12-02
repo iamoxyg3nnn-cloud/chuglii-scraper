@@ -67,3 +67,26 @@ def test_probe_media_is_resilient(monkeypatch):
 def test_probe_media_missing_ffprobe(monkeypatch):
     monkeypatch.setattr(uncutx.shutil, "which", lambda _: None)
     assert uncutx._probe_media("https://x/y.mp4") == (None, None)
+
+
+def test_maintenance_page_is_unavailable_not_failure(monkeypatch):
+    """A static 'under maintenance' page has no SPA bundle to read the key from.
+
+    That is a temporary upstream condition; it must not fail the whole
+    multi-site feed (which used to print ``Status: failed`` on a green run).
+    """
+    from scraper.categories.onlyfans.sources.errors import SourceUnavailable
+
+    class R:
+        status = 200
+        html_content = (
+            "<html><head><title>Uncut - Maintenance</title></head>"
+            "<body><h2>The Forum is under maintenance</h2></body></html>"
+        )
+
+    monkeypatch.setattr(uncutx._net, "fetch", lambda *a, **k: R())
+    monkeypatch.setattr(uncutx, "_ANON_CACHE", None)
+    monkeypatch.delenv("UNCUTX_ANON_KEY", raising=False)
+
+    with pytest.raises(SourceUnavailable):
+        uncutx.get_anon_key()

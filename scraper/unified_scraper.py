@@ -632,6 +632,7 @@ def run_onlyfans_sync(
             save_progress as save_of_progress,
             SOURCES as OF_SOURCES,
         )
+        from scraper.categories.onlyfans.sources.errors import SourceUnavailable
         from scraper.progress import finalize_status
 
         checkpoints = load_checkpoints()
@@ -647,6 +648,7 @@ def run_onlyfans_sync(
 
         total_new = 0
         failed_sites: List[str] = []
+        unavailable_sites: List[str] = []
         # Driven by the source registry, so registering a module is the only
         # step needed to add a site.
         sites = list(OF_SOURCES)
@@ -704,6 +706,14 @@ def run_onlyfans_sync(
 
                 site_progress = progress.setdefault("sites", {}).setdefault(site_key, {})
                 site_progress["status"] = "failed" if site_key in failed_sites else "completed"
+            except SourceUnavailable as e:
+                # Third-party maintenance/block: skip the source this cycle
+                # without failing the multi-site feed.
+                unavailable_sites.append(site_key)
+                site_progress = progress.setdefault("sites", {}).setdefault(site_key, {})
+                site_progress["status"] = "unavailable"
+                site_progress["last_error"] = str(e)
+                log(f"  [~] OnlyFans site [{site_key}] unavailable; skipping: {e}")
             except Exception as e:
                 failed_sites.append(site_key)
                 site_progress = progress.setdefault("sites", {}).setdefault(site_key, {})
@@ -717,6 +727,8 @@ def run_onlyfans_sync(
             save_of_progress(progress)
 
         of_status = finalize_status(progress, failed_sites)
+        if unavailable_sites:
+            log(f"  [~] OnlyFans sources unavailable this cycle: {', '.join(sorted(unavailable_sites))}")
         if stopped_early and of_status == "completed":
             of_status = "partial"
         FEED_STATUS["onlyfans"] = of_status
@@ -1390,6 +1402,22 @@ def run_unified_sync_cycle(
     # show up in the summary instead of silently reading as a clean cycle.
     partial_feeds = sorted(k for k, status in FEED_STATUS.items() if status in ("partial", "skipped"))
     global_status = "failed" if failed_feeds else "partial" if partial_feeds else "completed"
+    # Make a degraded cycle visible in the GitHub Actions UI (yellow annotation)
+    # without failing the job: one flaky third-party feed must not break the
+    # 24/7 self-chain, but a green check with "Status: failed" in the log is
+    # exactly the signal that used to go unnoticed.
+    if failed_feeds:
+        log(
+            "::warning title=Scraper cycle had failed feeds::"
+            + ", ".join(failed_feeds)
+            + " failed; the other feeds completed. See CYCLE SUMMARY above."
+        )
+    elif partial_feeds:
+        log(
+            "::notice title=Scraper cycle degraded::"
+            + ", ".join(partial_feeds)
+            + " skipped or partially crawled this cycle."
+        )
     try:
         from scraper.progress import save_progress as _save_global_progress
         _save_global_progress("unified", {

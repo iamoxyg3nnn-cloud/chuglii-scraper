@@ -264,7 +264,12 @@ def cursor_retry_state(
 
 
 def finalize_status(progress: Dict[str, Any], failed_sites: Iterable[str]) -> str:
-    """Derives an honest global status from the per-site outcomes."""
+    """Derives an honest global status from the per-site outcomes.
+
+    ``unavailable`` sites (upstream maintenance/block) are degraded, not
+    failed: they are reported in ``degraded_sites`` so the cycle summary shows
+    them without mislabelling a healthy multi-site feed as failed.
+    """
     failures = list(failed_sites)
     sites = progress.get("sites")
     if not isinstance(sites, dict):
@@ -276,7 +281,7 @@ def finalize_status(progress: Dict[str, Any], failed_sites: Iterable[str]) -> st
         )
     partial = [
         site for site, state in sites.items()
-        if isinstance(state, dict) and state.get("status") == "partial"
+        if isinstance(state, dict) and state.get("status") in ("partial", "unavailable")
     ]
     if failures:
         status = "failed"

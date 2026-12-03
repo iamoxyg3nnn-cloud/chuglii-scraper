@@ -7,10 +7,10 @@
       "status": "completed",
       "upserted": 0,
       "last_error": null,
-      "finished_at": "2026-12-02T17:50:44.359927+00:00",
+      "finished_at": "2026-12-02T22:47:58.718652+00:00",
       "items_found": 56,
-      "current_page": 55,
-      "skipped_dead": 48,
+      "current_page": 56,
+      "skipped_dead": 56,
       "pages_crawled": 1,
       "skipped_unresolved": 0
     },
@@ -18,12 +18,12 @@
       "site": "mydesi",
       "errors": 0,
       "status": "completed",
-      "upserted": 12,
+      "upserted": 8,
       "last_error": null,
-      "finished_at": "2026-12-02T17:51:02.830889+00:00",
+      "finished_at": "2026-12-02T22:48:05.956371+00:00",
       "items_found": 56,
-      "current_page": 46,
-      "skipped_dead": 44,
+      "current_page": 47,
+      "skipped_dead": 48,
       "pages_crawled": 1,
       "skipped_unresolved": 0
     },
@@ -31,11 +31,11 @@
       "site": "spicymms",
       "errors": 0,
       "status": "completed",
-      "upserted": 17,
+      "upserted": 18,
       "last_error": null,
-      "finished_at": "2026-12-02T17:50:14.810352+00:00",
+      "finished_at": "2026-12-02T22:47:48.300979+00:00",
       "items_found": 20,
-      "current_page": 55,
+      "current_page": 56,
       "skipped_dead": 0,
       "pages_crawled": 1,
       "skipped_unresolved": 0
@@ -44,11 +44,11 @@
       "site": "indianbfclips",
       "errors": 0,
       "status": "completed",
-      "upserted": 18,
+      "upserted": 19,
       "last_error": null,
-      "finished_at": "2026-12-02T17:51:15.507975+00:00",
+      "finished_at": "2026-12-02T22:48:20.598946+00:00",
       "items_found": 20,
-      "current_page": 55,
+      "current_page": 56,
       "skipped_dead": 0,
       "pages_crawled": 1,
       "skipped_unresolved": 0
@@ -61,11 +61,11 @@
     "mydesi",
     "indianbfclips"
   ],
-  "updated_at": "2026-12-02T17:51:16.106628+00:00",
+  "updated_at": "2026-12-02T22:48:20.971194+00:00",
   "failed_sites": [],
   "degraded_sites": [],
-  "finished_at": "2026-12-02T17:51:16.106600+00:00",
+  "finished_at": "2026-12-02T22:48:20.971185+00:00",
   "totals": {
-    "upserted": 52
+    "upserted": 49
   }
 }

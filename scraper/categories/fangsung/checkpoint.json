@@ -2,13 +2,13 @@
   "total_ingested": 0,
   "fangsung:日本AV": {
     "max_pages": 366,
-    "current_page": 26,
+    "current_page": 41,
     "remaining_pages": 341
   },
   "fangsung:台湾": {
     "max_pages": 250,
-    "current_page": 245,
-    "remaining_pages": 28
+    "current_page": 251,
+    "remaining_pages": 6
   },
   "fangsung:中国AV": {
     "max_pages": 79,
@@ -50,5 +50,5 @@
     "current_page": 2,
     "remaining_pages": 50
   },
-  "timestamp": "2026-12-03 18:58:49"
+  "timestamp": "2026-12-03 23:33:04"
 }

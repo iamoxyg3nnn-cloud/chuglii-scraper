@@ -84,6 +84,16 @@ def has_cjk(text: str) -> bool:
     return bool(text and _CJK_RE.search(text))
 
 
+def is_throttled() -> bool:
+    """True while the endpoint backoff window is active."""
+    return time.time() < _endpoint_down_until
+
+
+def cooldown_remaining() -> float:
+    """Seconds left in the current backoff window (0.0 when healthy)."""
+    return max(0.0, _endpoint_down_until - time.time())
+
+
 def translate_to_en(text: str, retries: int = _MAX_RETRIES) -> Optional[str]:
     global _cache_dirty
     """
@@ -146,13 +156,13 @@ def translate_to_en(text: str, retries: int = _MAX_RETRIES) -> Optional[str]:
             if attempt < retries - 1:
                 time.sleep(0.8 * (attempt + 1))
 
-    # Transport failure / rate limit: DO NOT cache. The title stays eligible for
-    # the next run instead of being permanently marked untranslatable.
+    # Transport failure / rate limit: DO NOT cache. Keep _fail_streak intact so
+    # repeated failures escalate the cooldown (60 -> 120 -> 240 -> 300s). Only a
+    # successful response resets _fail_streak.
     _fail_streak += 1
     if _fail_streak >= _FAIL_STREAK_LIMIT:
         cool = min(_COOLDOWN_MAX, _COOLDOWN_BASE * (2 ** max(0, _fail_streak - _FAIL_STREAK_LIMIT)))
         _endpoint_down_until = time.time() + cool
-        _fail_streak = 0
         print(
             f"    [!] Translation endpoint throttled; cooling down {int(cool)}s "
             "(titles stay queued, nothing is marked untranslatable)."

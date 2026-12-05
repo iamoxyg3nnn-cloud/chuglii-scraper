@@ -158,6 +158,17 @@ def fetch_html(
     if _HOST_FAILURES.get(host, 0) >= HOST_FAILURE_LIMIT:
         return "", url, 403          # blocked for this session: fail fast
     proxy = proxy_for(url)
+    # If the shared fetch layer already knows this host blocks runner egress,
+    # go straight to proxy-first _net.fetch instead of wasting doomed direct attempts.
+    if not proxy and _net._host_is_blocked(host):
+        page = _net.fetch(url, timeout=timeout, retries=1, referer=referer or None)
+        if page is not None and page.status == 200 and not page.challenge and not page.error:
+            _HOST_FAILURES[host] = 0
+            return page.html_content, page.url, 200
+        if page is not None and page.status in (404, 410):
+            return "", page.url, page.status
+        _HOST_FAILURES[host] = _HOST_FAILURES.get(host, 0) + 1
+        return "", url, (page.status if page is not None else 403)
     headers = {
         "User-Agent": UA,
         "Accept-Language": "en-US,en;q=0.9",

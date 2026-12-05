@@ -101,6 +101,7 @@ PROBE_OVERSUBSCRIBE = int(os.environ.get("SCRAPER_PROXY_OVERSUBSCRIBE", "20"))
 REFRESH_INTERVAL_SEC = float(os.environ.get("SCRAPER_PROXY_REFRESH_SEC", "600"))   # 10 min
 HEALTH_INTERVAL_SEC = float(os.environ.get("SCRAPER_PROXY_HEALTH_SEC", "180"))     # 3 min
 PROXY_TTL_SEC = float(os.environ.get("SCRAPER_PROXY_TTL_SEC", "1800"))             # 30 min
+MAX_POOL_SIZE = int(os.environ.get("SCRAPER_PROXY_MAX_POOL", "300"))
 MAX_EVICT_SCORE = 2
 # A host-specific failure is remembered separately: it says nothing about the
 # proxy's life, only that it cannot serve that origin.
@@ -328,8 +329,14 @@ class AutoProxyPool:
         pool = affine or [p for p, e in healthy.items() if self._fresh(e)]
         if not pool:                                    # everything is stale
             pool = list(healthy)
-        # Least recently validated first: spreads load and surfaces dead ones.
-        pool.sort(key=lambda p: healthy[p].get("last_ok", 0))
+        # Most recently validated + lowest-latency first: free proxies decay fast,
+        # so picking the oldest timestamp guaranteed dead-proxy timeouts on attempt 0.
+        pool.sort(
+            key=lambda p: (
+                -float(healthy[p].get("last_ok", 0) or 0),
+                int(healthy[p].get("latency", 99999) or 99999),
+            )
+        )
         return pool[0]
 
     def get_proxy(
@@ -381,12 +388,21 @@ class AutoProxyPool:
                 {"hosts": {}, "ok": 0, "fail": 0, "last_ok": 0.0, "latency": 0},
             )
             e["ok"] = int(e.get("ok", 0)) + 1
+            e["fail"] = 0
             e["last_ok"] = time.time()
             self._dirty = True
             if latency_ms:
                 e["latency"] = int(latency_ms)
             if host:
                 e.setdefault("hosts", {})[host] = time.time()
+                (e.get("hosts_fail") or {}).pop(host, None)
+            if MAX_POOL_SIZE > 0 and len(self._entries) > MAX_POOL_SIZE:
+                victims = sorted(
+                    self._entries,
+                    key=lambda k: (float(self._entries[k].get("last_ok", 0) or 0), k),
+                )
+                for old in victims[: len(self._entries) - MAX_POOL_SIZE]:
+                    self._entries.pop(old, None)
 
     def report_failure(self, proxy_url: str, target_url: Optional[str] = None) -> None:
         if not proxy_url:
@@ -535,8 +551,10 @@ class AutoProxyPool:
             return self.pool_size()
 
         with self._lock:
-            known = set(self._entries)
-        todo = [c for c in candidates if c not in known or c in self._entries]
+            fresh_known = {p for p, e in self._entries.items() if self._fresh(e)}
+        todo = [c for c in candidates if c not in fresh_known]
+        if not todo:
+            todo = list(candidates)
         random.shuffle(todo)
 
         total_deficit = sum(needs.values())
@@ -586,6 +604,8 @@ class AutoProxyPool:
         except Exception as exc:
             if type(exc).__name__ == "TimeoutError":
                 print(f"[proxy] probe budget spent ({PROBE_BUDGET_SEC:.0f}s); keeping what we have")
+            elif isinstance(exc, RuntimeError) and "shutdown" in str(exc).lower():
+                pass
             else:
                 print(f"[proxy] refresh error: {type(exc).__name__}: {exc}")
         finally:

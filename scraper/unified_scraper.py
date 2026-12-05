@@ -694,7 +694,24 @@ def run_onlyfans_sync(
                     total_new += int(c_stats.get("upserted", 0) or 0)
                     if not c_stats.get("upsert_failed"):
                         crawled = int(c_stats.get("pages_crawled", 0) or 0)
-                        if crawled > 0:
+                        unresolved = int(c_stats.get("skipped_unresolved", 0) or 0)
+                        first_unres = c_stats.get("first_unresolved_page")
+                        if unresolved and isinstance(first_unres, int):
+                            from scraper.progress import cursor_retry_state
+
+                            stall, hold = cursor_retry_state(
+                                stall_count=int(site_state.get("stall_count", 0) or 0),
+                                unresolved=unresolved,
+                            )
+                            site_state["stall_count"] = stall
+                            if hold:
+                                site_state["current_page"] = max(1, first_unres)
+                            else:
+                                site_state["stall_count"] = 0
+                                if crawled > 0:
+                                    site_state["current_page"] = curr_cursor + crawled
+                        elif crawled > 0:
+                            site_state["stall_count"] = 0
                             site_state["current_page"] = curr_cursor + crawled
                     else:
                         failed_sites.append(site_key)
@@ -924,6 +941,22 @@ def run_chinese_sync(
                         deadline=deadline,
                     )
                     total_new += int(h_stats.get("upserted", 0) or 0)
+                    h_max = h_stats.get("detected_max_pages")
+                    if isinstance(h_max, int) and h_max > 0 and not cat_state.get("catalog_completed"):
+                        max_pages = max(max_pages, h_max)
+                        cat_state["max_pages"] = max_pages
+                    if (
+                        h_stats.get("listing_unavailable")
+                        and host_route_down("uxj.838238.xyz")
+                        and not host_has_proxy_route("uxj.838238.xyz")
+                    ):
+                        stopped_early = True
+                        log("  [SKIP] uxj.838238.xyz has no route (direct or proxy); "
+                            "the remaining Chinese zones resume next cycle.")
+                        save_cn_known_ids(known_ids)
+                        save_checkpoints(checkpoints)
+                        save_cn_progress(progress)
+                        break
 
                 if curr_cursor <= max_pages:
                     c_stats = run_category_crawl(
@@ -964,8 +997,10 @@ def run_chinese_sync(
                         # larger than the real catalogue), hence the else.
                         cat_state["max_pages"] = max(1, true_max)
                         cat_state["current_page"] = max(2, true_max + 1)
+                        cat_state["catalog_completed"] = True
                         print(f"    [✓] {cat_key}: catalogue ends at page {true_max}; zone complete.")
                     else:
+                        cat_state.pop("catalog_completed", None)
                         detected_max = c_stats.get("detected_max_pages")
                         if isinstance(detected_max, int) and detected_max > 0:
                             cat_state["max_pages"] = max(int(cat_state.get("max_pages", 0) or 0), detected_max)
@@ -1072,6 +1107,10 @@ def run_fangsung_sync(
                         deadline=deadline,
                     )
                     total_new += int(h_stats.get("upserted", 0) or 0)
+                    h_max = h_stats.get("detected_max_pages")
+                    if isinstance(h_max, int) and h_max > 0 and not cat_state.get("catalog_completed"):
+                        max_pages = max(max_pages, h_max)
+                        cat_state["max_pages"] = max_pages
 
                 if curr_cursor <= max_pages:
                     c_stats = run_category_crawl(
@@ -1100,8 +1139,10 @@ def run_fangsung_sync(
                         # larger than the real catalogue), hence the else.
                         cat_state["max_pages"] = max(1, true_max)
                         cat_state["current_page"] = max(2, true_max + 1)
+                        cat_state["catalog_completed"] = True
                         print(f"    [✓] {cat_key}: catalogue ends at page {true_max}; zone complete.")
                     else:
+                        cat_state.pop("catalog_completed", None)
                         detected_max = c_stats.get("detected_max_pages")
                         if isinstance(detected_max, int) and detected_max > 0:
                             cat_state["max_pages"] = max(int(cat_state.get("max_pages", 0) or 0), detected_max)
@@ -1443,6 +1484,7 @@ def run_unified_sync_cycle(
     log(f"  - Voyeur House: {vh_count} new videos ingested")
     log(f"  - Chinese:      {cn_count} new items ingested")
     log(f"  - Fangsung:     {fs_count} new videos ingested")
+    log(f"  - Studios:      {st_count} new videos ingested")
     if failed_feeds:
         log(f"  - Failed feeds: {', '.join(failed_feeds)}")
     if partial_feeds:
@@ -1501,6 +1543,15 @@ def run_continuous_daemon(
     # successor's checkout time or exceed the GitHub Actions job timeout.
     supabase_handoff_deadline = start_time + max_seconds - (interval_seconds + 30)
     cycle = 1
+    # Persist rotation across ephemeral sessions so single-cycle sessions don't
+    # always start at feed 0 and leave trailing feeds starved.
+    session_rotation = 0
+    try:
+        from scraper.progress import load_checkpoint as _load_chk
+        rot_state = _load_chk("unified_cycle_rotation", None, {"rotation": 0})
+        session_rotation = int((rot_state or {}).get("rotation", 0) or 0)
+    except Exception:
+        session_rotation = 0
     last_head_check = 0.0
     HEAD_CHECK_INTERVAL = 600.0  # Check Page 1 every 10 minutes
 
@@ -1629,6 +1680,8 @@ def run_continuous_daemon(
         except Exception as e:
             log(f"[!] Deep backfill error: {e}")
 
+        elapsed = time.time() - start_time
+        remaining = max_seconds - elapsed
         log(f"\n>>> CYCLE #{cycle} | Session elapsed: {elapsed / 60:.1f}m | Remaining: {remaining / 60:.1f}m <<<")
         try:
             from scraper.proxy_pool import status as _proxy_status
@@ -1658,8 +1711,14 @@ def run_continuous_daemon(
                 st_pages=st_pages,
                 workers=workers,
                 supabase_deadline=supabase_handoff_deadline,
-                cycle_rotation=cycle - 1,
+                cycle_rotation=session_rotation,
             )
+            session_rotation = (session_rotation + 1) % max(1, len(FEED_ROTATION))
+            try:
+                from scraper.progress import save_checkpoint as _save_chk
+                _save_chk("unified_cycle_rotation", {"rotation": session_rotation})
+            except Exception:
+                pass
         except Exception as e:
             log(f"[!] Error in cycle #{cycle}: {e}")
 

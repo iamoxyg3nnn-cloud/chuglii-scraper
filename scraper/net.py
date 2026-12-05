@@ -880,7 +880,7 @@ def _proxy_get(
         # fetch cost a minute and the breaker took 4.5 minutes to trip (run
         # 46122179927 spent 8.5 of its 4-minute slice on this).
         page = _plain_get(url, PROXY_TIMEOUT, headers, referer, proxy=proxy)
-        if page is not None and page.status == 200 and not page.challenge:
+        if page is not None and page.status == 200 and not page.challenge and not page.error:
             page.via = "proxy"
             try:
                 pool.report_success(proxy, url, int((time.time() - started) * 1000))
@@ -891,6 +891,17 @@ def _proxy_get(
                 # of re-failing directly every time the block flag expires.
                 _BLOCKED_HOSTS[host] = time.time()
             _note_host_reachable(host)
+            return page
+
+        if page is not None and page.status in (404, 410) and not page.challenge and not page.error:
+            # Origin confirmed gone (end of pagination / removed post): not a proxy failure.
+            page.via = "proxy"
+            try:
+                pool.report_success(proxy, url, int((time.time() - started) * 1000))
+            except Exception:
+                pass
+            _note_host_reachable(host)
+            _cache_put(url, page, b"")
             return page
 
         status = page.status if page is not None else "no response"
@@ -919,6 +930,8 @@ def _escalate(
     headers: Optional[Dict[str, str]],
     referer: Optional[str],
     allow_cache: bool,
+    *,
+    skip_proxy: bool = False,
 ) -> Optional[Page]:
     """Last resort for a blocked answer: stealth browser, then proxy, then both.
 
@@ -938,13 +951,14 @@ def _escalate(
         print(f"    [✓] {host} unblocked with Scrapling stealth browser.")
         return solved
 
-    # 2. Plain request through a validated proxy.
-    proxied = _proxy_get(url, timeout, headers, referer, host)
-    if proxied is not None:
-        if allow_cache:
-            _cache_put(url, proxied, proxied.body)
-        print(f"    [✓] {host} unblocked via proxy.")
-        return proxied
+    # 2. Plain request through a validated proxy (unless caller already exhausted it).
+    if not skip_proxy:
+        proxied = _proxy_get(url, timeout, headers, referer, host)
+        if proxied is not None:
+            if allow_cache:
+                _cache_put(url, proxied, proxied.body)
+            print(f"    [✓] {host} unblocked via proxy.")
+            return proxied
 
     # 3. Stealth browser through a proxy (hard IP + challenge together).
     if PROXY_FALLBACK and not _is_media_url(url):
@@ -1028,15 +1042,18 @@ def fetch(
 
     attempts = max(1, int(retries))
     last_page: Optional[Page] = None
+    tried_proxy_first = False
 
     # A host that already proved it blocks our egress: don't waste three
     # doomed direct attempts per URL, go through the proxy first.
     if accept_challenge_fallback and _host_is_blocked(host):
+        tried_proxy_first = True
         proxied = _proxy_get(url, timeout, headers, referer, host)
         if proxied is not None:
-            if allow_cache:
+            if allow_cache and proxied.status == 200:
                 _cache_put(url, proxied, proxied.body)
             return proxied
+        attempts = 1  # one direct probe to see if the origin unblocked us
 
     for attempt in range(attempts):
         if _host_is_down(host):
@@ -1052,18 +1069,18 @@ def fetch(
                 # Try the proxy pool *before* concluding the URL is lost: the
                 # breaker used to short-circuit here, so a host that fails
                 # fast never reached the pool at all (uxj.838238.xyz).
-                if accept_challenge_fallback:
+                if accept_challenge_fallback and not tried_proxy_first:
+                    tried_proxy_first = True
                     proxied = _proxy_get(url, timeout, headers, referer, host)
                     if proxied is not None:
                         _mark_host_blocked(host)
                         _note_host_reachable(host)
-                        if allow_cache:
+                        if allow_cache and proxied.status == 200:
                             _cache_put(url, proxied, proxied.body)
                         return proxied
                 return None
             time.sleep(min(1.5 * (attempt + 1), 6.0))
             continue
-            return None
 
         # Dead URL: remember it so the next caller pays zero requests.
         if page.status in (404, 410):
@@ -1103,7 +1120,10 @@ def fetch(
                 time.sleep(min(1.5 * (attempt + 1), 6.0))
                 continue
             if accept_challenge_fallback:
-                escalated = _escalate(url, host, page, timeout, headers, referer, allow_cache)
+                escalated = _escalate(
+                    url, host, page, timeout, headers, referer, allow_cache,
+                    skip_proxy=tried_proxy_first,
+                )
                 if escalated is not None:
                     return escalated
             # Unresolved challenge: strip the interstitial body and force a
@@ -1131,7 +1151,10 @@ def fetch(
 
         # Any other WAF rejection (466/451/406/...): not content, not gone.
         if accept_challenge_fallback and is_block_status(page.status):
-            escalated = _escalate(url, host, page, timeout, headers, referer, allow_cache)
+            escalated = _escalate(
+                url, host, page, timeout, headers, referer, allow_cache,
+                skip_proxy=tried_proxy_first,
+            )
             if escalated is not None:
                 return escalated
             return Page(

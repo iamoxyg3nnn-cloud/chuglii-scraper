@@ -21,9 +21,10 @@ import json
 import base64
 import time
 import shutil
+import threading
 import subprocess
 from typing import List, Dict, Any, Optional, Tuple
-from urllib.parse import urljoin
+from urllib.parse import parse_qs, urljoin, urlparse
 
 try:
     from scrapling import Fetcher  # type: ignore
@@ -39,6 +40,7 @@ except Exception:  # pragma: no cover - vendored fallback
         Fetcher = None
 
 from scraper.categories.chinese.categories import (
+    ALL_ENABLED_CATEGORIES,
     category_info,
     is_enabled,
 )
@@ -78,6 +80,55 @@ def fetch_page(url: str, timeout: int = 30, retries: int = 3) -> Optional[Any]:
 
 _RE_DECODER_FN = re.compile(r"function (\w+)\(\w+\)\{var \w+\s*=\s*window\.atob")
 _RE_J_B64 = re.compile(r"j_b64\s*=\s*'([^']+)'")
+_RE_LOAD_TEMPLATE = re.compile(r"loadScript\(\s*['\"](/(?:html/)?js/[^'\"]+)['\"]")
+_RE_TEMPLATE_B64 = re.compile(r"var\s+\w+\s*=\s*['\"]([A-Za-z0-9+/=]{100,})['\"]")
+_RE_NAV_LIST_PHP = re.compile(r'href=["\'](/list\.php\?id=(\d+)[^"\']*)["\'][^>]*>(.*?)</a>', re.S)
+_RE_NAV_LIST_HTML = re.compile(r'href=["\'](/list/(\d+)-1\.html)["\'][^>]*>(.*?)</a>', re.S)
+_RE_D_LABEL = re.compile(r"d\(\s*['\"]([A-Za-z0-9+/=]+)['\"]\s*\)")
+
+_CAT_MAP_LOCK = threading.Lock()
+_LIVE_CAT_MAP: Dict[Tuple[str, str], str] = {}
+_LIVE_CAT_FETCHED_AT = 0.0
+_LIVE_CAT_TTL = 1800.0
+
+
+def _decode_inner_b64(html: str) -> str:
+    """Decode the outer reversed-base64 wrapper into the inner page HTML."""
+    if not html:
+        return ""
+    m_fn = _RE_DECODER_FN.search(html)
+    if m_fn:
+        fn = m_fn.group(1)
+        start = html.find(fn + "('")
+        if start >= 0:
+            start += len(fn) + 2
+            reversed_mode = True
+            end = html.find("'.split", start)
+            if end < 0:
+                end = html.find("')", start)
+                reversed_mode = False
+            if end >= 0:
+                encoded = html[start:end]
+                raw = encoded[::-1] if reversed_mode else encoded
+                try:
+                    return base64.b64decode(raw).decode("utf-8", errors="replace")
+                except Exception:
+                    pass
+    if "j_b64" in html or "list.php" in html or "err-msg" in html:
+        return html
+    return ""
+
+
+def _decode_payload_from_inner(inner_html: str) -> Optional[Dict[str, Any]]:
+    if not inner_html:
+        return None
+    m_json = _RE_J_B64.search(inner_html)
+    if not m_json:
+        return None
+    try:
+        return json.loads(base64.b64decode(m_json.group(1)).decode("utf-8"))
+    except Exception:
+        return None
 
 
 def decode_payload(html: str) -> Optional[Dict[str, Any]]:
@@ -87,39 +138,19 @@ def decode_payload(html: str) -> Optional[Dict[str, Any]]:
     """
     if not html or len(html) < 800:
         return None
-    m_fn = _RE_DECODER_FN.search(html)
-    if not m_fn:
-        return None
-    fn = m_fn.group(1)
-    start = html.find(fn + "('")
-    if start < 0:
-        return None
-    start += len(fn) + 2
-    end = html.find("'.split", start)
-    if end < 0:
-        # Some loaders terminate with '); directly
-        end = html.find("')", start)
-        if end < 0:
-            return None
-    encoded = html[start:end]
-    try:
-        decoded_html = base64.b64decode(encoded[::-1]).decode("utf-8", errors="replace")
-    except Exception:
-        return None
-    m_json = _RE_J_B64.search(decoded_html)
-    if not m_json:
-        return None
-    try:
-        return json.loads(base64.b64decode(m_json.group(1)).decode("utf-8"))
-    except Exception:
-        return None
+    return _decode_payload_from_inner(_decode_inner_b64(html))
+
+
+def _is_category_id_error(inner_html: str) -> bool:
+    """True when uxj answered with '栏目ID错误' (rotated/invalid category ID)."""
+    return bool(inner_html and ("栏目ID错误" in inner_html or 'class="err-msg"' in inner_html))
 
 
 def extract_template_url(html: str) -> str:
-    """Extracts the rotating /html/js/<id>.js template reference (best effort)."""
+    """Extracts the rotating /(html/)?js/<id>.js template reference (best effort)."""
     try:
         decoded = _decoded_inner_html(html)
-        m = re.search(r"loadScript\('(/html/js/[^']+)'\", ", decoded)
+        m = _RE_LOAD_TEMPLATE.search(decoded)
         if m:
             return m.group(1)
     except Exception:
@@ -128,21 +159,109 @@ def extract_template_url(html: str) -> str:
 
 
 def _decoded_inner_html(html: str) -> str:
-    m_fn = _RE_DECODER_FN.search(html)
-    if not m_fn:
-        return ""
-    fn = m_fn.group(1)
-    start = html.find(fn + "('")
-    if start < 0:
-        return ""
-    start += len(fn) + 2
-    end = html.find("'.split", start)
-    if end < 0:
-        return ""
-    try:
-        return base64.b64decode(html[start:end][::-1]).decode("utf-8", errors="replace")
-    except Exception:
-        return ""
+    return _decode_inner_b64(html)
+
+
+def _parse_nav_links(tpl_html: str) -> Dict[Tuple[str, str], str]:
+    """Parse homepage/template nav links into ``{(cn, content_type): live_id}``."""
+    raw_pairs: List[Tuple[str, str]] = []
+    seen = set()
+    for pat in (_RE_NAV_LIST_PHP, _RE_NAV_LIST_HTML):
+        for m in pat.finditer(tpl_html or ""):
+            lid = m.group(2)
+            body = m.group(3)
+            dm = _RE_D_LABEL.search(body)
+            if dm:
+                try:
+                    cn = base64.b64decode(dm.group(1)).decode("utf-8", errors="ignore").strip()
+                except Exception:
+                    cn = ""
+            else:
+                cn = re.sub(r"<[^>]+>", "", body).strip()
+            if lid and cn and (lid, cn) not in seen:
+                seen.add((lid, cn))
+                raw_pairs.append((lid, cn))
+
+    if not raw_pairs:
+        return {}
+
+    # Detect dynamic video vs torrent category-ID suffix (e.g. '0015' vs '0016',
+    # previously '0496' vs '0497') from anchor labels unique to each type.
+    video_suffix = torrent_suffix = ""
+    for lid, cn in raw_pairs:
+        if cn == "国产精品" and len(lid) >= 4:
+            video_suffix = lid[-4:]
+        elif cn in ("国产专区", "欧美色情") and len(lid) >= 4:
+            torrent_suffix = lid[-4:]
+
+    cn_types: Dict[str, List[str]] = {}
+    for _cid, info in ALL_ENABLED_CATEGORIES.items():
+        cn_types.setdefault(info["cn"], []).append(info.get("content_type", "video"))
+
+    out: Dict[Tuple[str, str], str] = {}
+    for lid, cn in raw_pairs:
+        if torrent_suffix and torrent_suffix != video_suffix and lid.endswith(torrent_suffix):
+            ctype = "torrent"
+        elif video_suffix and torrent_suffix != video_suffix and lid.endswith(video_suffix):
+            ctype = "video"
+        else:
+            types = cn_types.get(cn) or ["video"]
+            ctype = types[0]
+        out.setdefault((cn, ctype), lid)
+    return out
+
+
+def discover_live_category_ids(force_refresh: bool = False) -> Dict[Tuple[str, str], str]:
+    """Fetch homepage nav + template JS and resolve current ``(cn, type) -> live_id``."""
+    global _LIVE_CAT_MAP, _LIVE_CAT_FETCHED_AT
+    now = time.time()
+    with _CAT_MAP_LOCK:
+        if not force_refresh and _LIVE_CAT_MAP and (now - _LIVE_CAT_FETCHED_AT) < _LIVE_CAT_TTL:
+            return dict(_LIVE_CAT_MAP)
+
+    resp = fetch_page(f"{BASE_URL}/")
+    if not resp:
+        with _CAT_MAP_LOCK:
+            return dict(_LIVE_CAT_MAP)
+
+    inner = _decoded_inner_html(getattr(resp, "html_content", "") or "")
+    mapping = _parse_nav_links(inner)
+    tpl_path = ""
+    m_js = _RE_LOAD_TEMPLATE.search(inner)
+    if m_js:
+        tpl_path = m_js.group(1)
+    if tpl_path:
+        js_resp = fetch_page(_abs(tpl_path))
+        if js_resp:
+            js_text = getattr(js_resp, "html_content", "") or ""
+            m_b64 = _RE_TEMPLATE_B64.search(js_text)
+            if m_b64:
+                try:
+                    tpl_html = base64.b64decode(m_b64.group(1)).decode("utf-8", errors="replace")
+                    mapping = {**mapping, **_parse_nav_links(tpl_html)}
+                except Exception:
+                    pass
+
+    if mapping:
+        with _CAT_MAP_LOCK:
+            _LIVE_CAT_MAP = mapping
+            _LIVE_CAT_FETCHED_AT = time.time()
+    with _CAT_MAP_LOCK:
+        return dict(_LIVE_CAT_MAP)
+
+
+def resolve_live_category_id(category_id: str, force_refresh: bool = False) -> str:
+    """Maps a canonical ``categories.py`` ID (or live ID) to the active site ID."""
+    cid = str(category_id).strip()
+    info = category_info(cid)
+    if not info:
+        return cid
+    cn = str(info.get("cn") or "").strip()
+    ctype = str(info.get("content_type") or "video").strip()
+    if not cn:
+        return cid
+    mapping = discover_live_category_ids(force_refresh=force_refresh)
+    return mapping.get((cn, ctype)) or mapping.get((cn, "video")) or cid
 
 
 def _abs(url: Optional[str]) -> str:
@@ -165,12 +284,21 @@ _RE_TORRENT_URL = re.compile(r"^/torrent/(\d+)\.html$")
 
 
 def parse_item_url(url: str) -> Tuple[Optional[str], Optional[str]]:
-    """Returns (source_post_id, content_type) for a /video/ or /torrent/ path."""
-    u = (url or "").split("?")[0]
-    m = _RE_VIDEO_URL.match(u)
+    """Returns (source_post_id, content_type) for ``/video.php?id=...``,
+    ``/torrent.php?id=...``, or legacy ``/video/{id}.html`` paths."""
+    raw = (url or "").strip()
+    if not raw:
+        return None, None
+    parsed = urlparse(raw)
+    path = parsed.path or ""
+    if path in ("/video.php", "/torrent.php"):
+        vid = (parse_qs(parsed.query).get("id") or [""])[0].strip()
+        if vid.isdigit():
+            return vid, ("torrent" if path == "/torrent.php" else "video")
+    m = _RE_VIDEO_URL.match(path)
     if m:
         return m.group(1), "video"
-    m = _RE_TORRENT_URL.match(u)
+    m = _RE_TORRENT_URL.match(path)
     if m:
         return m.group(1), "torrent"
     return None, None
@@ -178,9 +306,21 @@ def parse_item_url(url: str) -> Tuple[Optional[str], Optional[str]]:
 
 # ─── Listing scrape ──────────────────────────────────────────────────────────
 
+def _fetch_listing_inner(live_id: str, page_num: int) -> Tuple[str, str]:
+    url = f"{BASE_URL}/list.php?id={live_id}&page={max(1, int(page_num))}"
+    resp = fetch_page(url)
+    if not resp:
+        status = getattr(fetch_page, "last_status", None)
+        if status in (404, 410):
+            return "", url
+        raise ListingUnavailable(f"HTTP {status or 'error'} on {url}")
+    return _decoded_inner_html(getattr(resp, "html_content", "") or ""), url
+
+
 def scrape_listing(category_id: str, page_num: int) -> Tuple[List[Dict[str, Any]], Optional[int]]:
     """
-    Scrapes one listing page: /list/{category_id}-{page_num}.html
+    Scrapes one listing page: ``/list.php?id={live_id}&page={page_num}``
+    (automatically resolving rotated zone IDs from the homepage nav template).
     Returns (items, detected_max_pages). Items carry listing-level metadata;
     stream/magnet enrichment happens in enrich_detail().
     Category-level filtering is enforced here: non-whitelisted ids yield [].
@@ -191,19 +331,20 @@ def scrape_listing(category_id: str, page_num: int) -> Tuple[List[Dict[str, Any]
         return [], None
 
     info = category_info(category_id)
-    url = f"{BASE_URL}/list/{category_id}-{max(1, int(page_num))}.html"
-    resp = fetch_page(url)
-    if not resp:
-        # Could not fetch at all (timeout, anti-bot, 5xx). This is NOT the end
-        # of the listing: the caller must keep its cursor and retry later.
-        status = getattr(fetch_page, "last_status", None)
-        if status in (404, 410):
-            return [], None
-        raise ListingUnavailable(f"HTTP {status or 'error'} on {url}")
+    live_id = resolve_live_category_id(category_id)
+    inner, url = _fetch_listing_inner(live_id, page_num)
+    if _is_category_id_error(inner):
+        # Site rotated category IDs mid-session or cached map was stale: refresh once.
+        refreshed_id = resolve_live_category_id(category_id, force_refresh=True)
+        if refreshed_id and refreshed_id != live_id:
+            live_id = refreshed_id
+            inner, url = _fetch_listing_inner(live_id, page_num)
+        if _is_category_id_error(inner):
+            raise ListingUnavailable(f"Rotated/invalid category ID {live_id} on {url}")
 
-    payload = decode_payload(getattr(resp, "html_content", "") or "")
+    payload = _decode_payload_from_inner(inner)
     if not payload:
-        # Soft-404 / removed content: a definitive end of this listing.
+        # Soft-404 / past end of listing: a definitive end of this listing.
         return [], None
 
     listing = payload.get("l") or {}
@@ -216,7 +357,9 @@ def scrape_listing(category_id: str, page_num: int) -> Tuple[List[Dict[str, Any]
 
     cat_cn = str(payload.get("cn") or info.get("cn") or "").strip()
     cat_en = info.get("en") or ""
-    cat_id = str(payload.get("ci") or category_id)
+    # Preserve the canonical category_id so checkpoints and DB filtering remain
+    # stable even when uxj.838238.xyz rotates live query IDs.
+    cat_id = category_id
 
     items: List[Dict[str, Any]] = []
     seen_ids = set()

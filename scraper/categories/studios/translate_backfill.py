@@ -19,7 +19,12 @@ from typing import Any, Dict, List
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(_REPO_ROOT))
 
-from scraper.categories.studios.translate import save_cache, translate_to_en  # noqa: E402
+from scraper.categories._translate_common import run_backfill_batch  # noqa: E402
+from scraper.categories.studios.translate import (  # noqa: E402
+    cooldown_remaining,
+    save_cache,
+    translate_to_en,
+)
 from scraper.db import call_supabase_rpc, get_supabase_client  # noqa: E402
 
 
@@ -74,6 +79,7 @@ def update_title_en(items: List[Dict[str, Any]], site: str = "madouer") -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Backfill English titles for studios videos")
     parser.add_argument("--limit", type=int, default=100000, help="Max rows to process")
+    parser.add_argument("--max-minutes", type=float, default=8.0, help="Wall-clock budget per site in minutes")
     args = parser.parse_args()
 
     total_ok = total_fail = 0
@@ -82,49 +88,30 @@ def main() -> int:
         print(f"[*] [{site}] {len(pending)} rows need English titles")
         if not pending:
             continue
-        ok, fail = _run_site(site, pending)
+        ok, fail = _run_site(site, pending, max_minutes=args.max_minutes)
         total_ok += ok
         total_fail += fail
     print(f"[DONE] translated={total_ok} failed={total_fail}")
     return 0
 
 
-def _run_site(site: str, pending: List[Dict[str, Any]]) -> tuple:
-
-    translated: List[Dict[str, Any]] = []
-    ok = fail = 0
-    for i, row in enumerate(pending, 1):
-        title = str(row.get("title") or "")
-        en = translate_to_en(title)
-        if en:
-            translated.append(
-                {
-                    # The update RPC matches on id or source_post_id; sending
-                    # both makes the write exact whichever key it prefers.
-                    "id": row.get("id"),
-                    "source_site": row.get("source_site") or site,
-                    "source_post_id": str(row.get("source_post_id") or ""),
-                    "title_en": en[:255],
-                }
-            )
-            ok += 1
-        else:
-            fail += 1
-        if i % 25 == 0 or i == len(pending):
-            print(f"    [{i}/{len(pending)}] translated={ok} failed={fail}")
-        time.sleep(0.15)  # polite pacing for the free endpoint
-
-        if len(translated) >= 50:
-            n = update_title_en(translated, site)
-            print(f"    [DB] wrote {n} title_en values")
-            translated = []
-            save_cache()
-
-    if translated:
-        n = update_title_en(translated, site)
-        print(f"    [DB] wrote {n} title_en values")
-    save_cache()
-    return ok, fail
+def _run_site(site: str, pending: List[Dict[str, Any]], max_minutes: float = 8.0) -> tuple:
+    return run_backfill_batch(
+        pending,
+        translate_fn=translate_to_en,
+        save_cache_fn=save_cache,
+        flush_fn=lambda batch: update_title_en(batch, site),
+        build_item_fn=lambda row, en: {
+            # The update RPC matches on id or source_post_id; sending
+            # both makes the write exact whichever key it prefers.
+            "id": row.get("id"),
+            "source_site": row.get("source_site") or site,
+            "source_post_id": str(row.get("source_post_id") or ""),
+            "title_en": en,
+        },
+        cooldown_remaining_fn=cooldown_remaining,
+        max_minutes=max_minutes,
+    )
 
 
 if __name__ == "__main__":

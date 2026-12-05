@@ -271,6 +271,10 @@ def player_fragment(video_id: str) -> Optional[str]:
         referer=f"{BASE_URL}/watch/{vid}",
         solve_cf=False,
     )
+    if resp is None:
+        if getattr(fetch_page, "last_status", None) in (403, 404, 410):
+            return None
+        return UNAVAILABLE
     if _unreadable(resp):
         return UNAVAILABLE
     return resp.html_content
@@ -369,7 +373,10 @@ def resolve_stream_state(video_id: str) -> Tuple[Optional[str], List[Dict[str, A
         return None, [], True
     if not html:
         return None, [], False                     # fetcher without a stream = dead
-    match = re.search(r"https?://[^\"'\s]+index\.m3u8[^\"'\s]*", html)
+    # Live fragments use both index.m3u8 and epoch-stamped index.<ts>.m3u8 URLs.
+    match = re.search(r"https?://[^\"'\s<>]+/index(?:\.[^\"'\s<>/?#]+)?\.m3u8[^\"'\s<>]*", html)
+    if not match:
+        match = re.search(r"https?://[^\"'\s<>]+\.m3u8[^\"'\s<>]*", html)
     if not match:
         return None, [], False                     # fragment without a stream = dead
     master = match.group(0)
@@ -506,10 +513,12 @@ def scrape_metadata_from_watch(video_id: str) -> Optional[Dict[str, Any]]:
     if not vid.isdigit():
         return None
     resp = fetch_page(f"{BASE_URL}/watch/{vid}")
+    if resp is None:
+        if getattr(fetch_page, "last_status", None) in (404, 410):
+            return None
+        return UNAVAILABLE                 # could not read: not "video is gone"
     if _unreadable(resp):
         return UNAVAILABLE                 # could not read: not "video is gone"
-    if not resp:
-        return None
     html = resp.html_content or ""
     if is_removed_page(html):
         return None

@@ -21,7 +21,12 @@ from typing import Any, Dict, List
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(_REPO_ROOT))
 
-from scraper.categories.chinese.translate import save_cache, translate_to_en  # noqa: E402
+from scraper.categories._translate_common import run_backfill_batch  # noqa: E402
+from scraper.categories.chinese.translate import (  # noqa: E402
+    cooldown_remaining,
+    save_cache,
+    translate_to_en,
+)
 from scraper.db import call_supabase_rpc, get_supabase_client  # noqa: E402
 
 
@@ -80,6 +85,7 @@ def update_title_en(items: List[Dict[str, Any]]) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Backfill English titles for Chinese videos")
     parser.add_argument("--limit", type=int, default=100000, help="Max rows to process")
+    parser.add_argument("--max-minutes", type=float, default=8.0, help="Wall-clock budget in minutes")
     args = parser.parse_args()
 
     pending = fetch_pending(args.limit)
@@ -87,36 +93,19 @@ def main() -> int:
     if not pending:
         return 0
 
-    translated: List[Dict[str, Any]] = []
-    ok = fail = 0
-    for i, row in enumerate(pending, 1):
-        title = str(row.get("title") or "")
-        en = translate_to_en(title)
-        if en:
-            translated.append(
-                {
-                    "source_site": row.get("source_site") or "uxj838238",
-                    "source_post_id": str(row.get("source_post_id") or ""),
-                    "title_en": en[:255],
-                }
-            )
-            ok += 1
-        else:
-            fail += 1
-        if i % 25 == 0 or i == len(pending):
-            print(f"    [{i}/{len(pending)}] translated={ok} failed={fail}")
-        time.sleep(0.15)  # polite pacing for the free endpoint
-
-        if len(translated) >= 50:
-            n = update_title_en(translated)
-            print(f"    [DB] wrote {n} title_en values")
-            translated = []
-            save_cache()
-
-    if translated:
-        n = update_title_en(translated)
-        print(f"    [DB] wrote {n} title_en values")
-    save_cache()
+    ok, fail = run_backfill_batch(
+        pending,
+        translate_fn=translate_to_en,
+        save_cache_fn=save_cache,
+        flush_fn=update_title_en,
+        build_item_fn=lambda row, en: {
+            "source_site": row.get("source_site") or "uxj838238",
+            "source_post_id": str(row.get("source_post_id") or ""),
+            "title_en": en,
+        },
+        cooldown_remaining_fn=cooldown_remaining,
+        max_minutes=args.max_minutes,
+    )
     print(f"[DONE] translated={ok} failed={fail}")
     return 0
 

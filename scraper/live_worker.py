@@ -50,10 +50,19 @@ def log(msg: str) -> None:
     print(f"[live-worker {datetime.now(timezone.utc).strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
+class HttpStatusError(RuntimeError):
+    """HTTP error with upstream status code preserved."""
+
+    def __init__(self, status: int, msg: str) -> None:
+        super().__init__(msg)
+        self.status = status
+
+
 def http_get(url: str, timeout: int = 20, binary: bool = False):
     """Fetch with browser TLS impersonation (curl_cffi) — the upstream blocks
     plain datacenter requests. Falls back to plain requests."""
     last = None
+    last_status = 0
     candidates = [url]
     try:
         origin = re.match(r"https?://[^/]+", url).group(0)
@@ -67,6 +76,7 @@ def http_get(url: str, timeout: int = 20, binary: bool = False):
             r = cffi.get(candidate, headers={"User-Agent": UA, "Referer": "https://www.google.com/"}, timeout=timeout, impersonate="chrome")
             if r.status_code == 200:
                 return r.content if binary else r.text
+            last_status = r.status_code
             last = f"upstream {r.status_code}"
         except Exception as e:
             last = str(e)
@@ -75,9 +85,12 @@ def http_get(url: str, timeout: int = 20, binary: bool = False):
             r = requests.get(candidate, headers={"User-Agent": UA, "Referer": "https://www.google.com/"}, timeout=timeout)
             if r.status_code == 200:
                 return r.content if binary else r.text
+            last_status = r.status_code
             last = f"upstream {r.status_code}"
         except Exception as e:
             last = str(e)
+    if last_status:
+        raise HttpStatusError(last_status, f"GET failed: {last}")
     raise RuntimeError(f"GET failed: {last}")
 
 
@@ -88,6 +101,12 @@ def scrape_catalogue() -> list[dict]:
     for path in LIST_PATHS:
         try:
             html = http_get(UPSTREAM_BASE + path)
+        except HttpStatusError as e:
+            # Pagination stops cleanly at the first 404/410 past the last live page.
+            if e.status in (404, 410) and "/live/" in path and not path.endswith("/live/1/"):
+                continue
+            log(f"list {path} failed: {e}")
+            continue
         except Exception as e:
             log(f"list {path} failed: {e}")
             continue
@@ -155,12 +174,15 @@ def translate_missing() -> None:
     base, s = sb()
     r = s.get(f"{base}/rest/v1/live_streams", params={"select": "id,title", "title_en": "is.null", "active": "eq.true", "limit": "10"})
     rows = r.json() or []
+    done = 0
     for row in rows:
         en = translate_title(row["title"])
         if en:
-            s.patch(f"{base}/rest/v1/live_streams", json={"title_en": en}, params={"id": f"eq.{row['id']}"})
+            resp = s.patch(f"{base}/rest/v1/live_streams", json={"title_en": en}, params={"id": f"eq.{row['id']}"})
+            if resp.status_code < 300:
+                done += 1
     if rows:
-        log(f"translated {len([x for x in rows if x])} titles")
+        log(f"translated {done}/{len(rows)} titles")
 
 
 # ─── Quality probe ───────────────────────────────────────────────────────────
@@ -238,6 +260,18 @@ def probe_quality_and_frame(vid: str) -> tuple[str | None, bytes | None]:
             Path(tmp).unlink(missing_ok=True)
 
 
+def _patch_frame(base: str, s: requests.Session, vid_id: Any, label: str | None, frame: bytes) -> None:
+    patch: dict[str, Any] = {
+        # PostgREST bytea input expects a Postgres hex literal ("\x...").
+        "frame_jpeg": "\\x" + frame.hex(),
+        "has_frame": True,
+        "frame_captured_at": datetime.now(timezone.utc).isoformat(),
+    }
+    if label:
+        patch["quality_label"] = label
+    s.patch(f"{base}/rest/v1/live_streams", json=patch, params={"id": f"eq.{vid_id}"})
+
+
 def probe_missing_qualities(limit: int) -> None:
     base, s = sb()
     r = s.get(
@@ -252,7 +286,6 @@ def probe_missing_qualities(limit: int) -> None:
         if label:
             patch["quality_label"] = label
         if frame:
-            import base64
             # PostgREST bytea input expects a Postgres hex literal ("\x...").
             # Sending raw base64 stores the ASCII text itself (bug fixed here).
             patch["frame_jpeg"] = "\\x" + frame.hex()
@@ -279,15 +312,7 @@ def refresh_frames(limit: int) -> None:
     for row in rows:
         label, frame = probe_quality_and_frame(str(row["id"]))
         if frame:
-            import base64
-            patch = {
-                # PostgREST bytea input expects a Postgres hex literal
-                "frame_jpeg": "\\x" + frame.hex(),
-                "frame_captured_at": datetime.now(timezone.utc).isoformat(),
-            }
-            if label:
-                patch["quality_label"] = label
-            s.patch(f"{base}/rest/v1/live_streams", json=patch, params={"id": f"eq.{row['id']}"})
+            _patch_frame(base, s, row["id"], label, frame)
             done += 1
     if rows:
         log(f"first frames: {done}/{len(rows)} captured")
@@ -302,15 +327,7 @@ def refresh_frames(limit: int) -> None:
     for row in rows:
         label, frame = probe_quality_and_frame(str(row["id"]))
         if frame:
-            import base64
-            patch = {
-                # PostgREST bytea input expects a Postgres hex literal
-                "frame_jpeg": "\\x" + frame.hex(),
-                "frame_captured_at": datetime.now(timezone.utc).isoformat(),
-            }
-            if label:
-                patch["quality_label"] = label
-            s.patch(f"{base}/rest/v1/live_streams", json=patch, params={"id": f"eq.{row['id']}"})
+            _patch_frame(base, s, row["id"], label, frame)
             done += 1
     if rows:
         log(f"frame refresh: {done}/{len(rows)} updated")

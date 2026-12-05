@@ -44,6 +44,11 @@ TARGETS = {
         # Multi-site target: explicit zone list (site_key, category) pairs.
         "zones": "LAZY:studios_zones",
     },
+    "tanhua911": {
+        "pipeline": "scraper.categories.tanhua911.pipeline",
+        "site_key": "tanhua911",
+        "label": "911 Tanhua (911tanhua.com)",
+    },
 }
 
 

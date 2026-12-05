@@ -60,6 +60,7 @@ FEED_ROTATION: Tuple[str, ...] = (
     "chinese",
     "fangsung",
     "studios",
+    "tanhua911",
 )
 # Smallest slice worth giving a feed (below this it is skipped, not half-run).
 FEED_MIN_SECONDS = float(os.environ.get("SCRAPER_FEED_MIN_SECONDS", "240"))
@@ -1307,6 +1308,138 @@ def run_studios_sync(
         return 0
 
 
+def run_tanhua911_sync(
+    check_head: bool = True,
+    pages_per_category: int = 1,
+    deadline: Optional[float] = None,
+) -> int:
+    """Runs the isolated 911 Tanhua category (911tanhua.com) under Chinese hub."""
+    log("\n" + "=" * 65)
+    log("  [FEED] 911 Tanhua Category Fleet | 911tanhua.com | Isolated DB")
+    log("=" * 65)
+    try:
+        from scraper.categories.tanhua911.pipeline import (
+            run_category_crawl,
+            load_checkpoints,
+            save_checkpoints,
+            load_known_ids as load_t911_known_ids,
+            save_known_ids as save_t911_known_ids,
+            load_progress as load_t911_progress,
+            save_progress as save_t911_progress,
+            SITE_KEY as T911_SITE_KEY,
+            DEFAULT_CATEGORIES as T911_CATEGORIES,
+        )
+        from scraper.categories.tanhua911.categories import category_info as t911_category_info
+        from scraper.progress import finalize_status
+
+        checkpoints = load_checkpoints()
+        known_ids = load_t911_known_ids()
+        progress = load_t911_progress()
+        progress.update({
+            "status": "running",
+            "started_at": progress.get("started_at") or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "mode": "head_and_backfill",
+            "categories_requested": T911_CATEGORIES,
+        })
+        save_t911_progress(progress)
+
+        total_new = 0
+        failed_categories: List[str] = []
+        stopped_early = False
+
+        for category_id in T911_CATEGORIES:
+            if budget.expired(deadline):
+                stopped_early = True
+                log(f"  [BUDGET] 911 Tanhua feed deadline reached; {category_id} and later zones resume next cycle.")
+                break
+            if not t911_category_info(category_id):
+                continue
+            cat_key = f"{T911_SITE_KEY}:{category_id}"
+            default_max = int(t911_category_info(category_id).get("max_pages") or 50)
+            cat_state = checkpoints.setdefault(cat_key, {"current_page": 1, "max_pages": default_max})
+            cat_progress = progress.setdefault("categories", {}).setdefault(cat_key, {})
+            try:
+                curr_cursor = int(cat_state.get("current_page", 1) or 1)
+                max_pages = int(cat_state.get("max_pages", default_max) or default_max)
+
+                if check_head:
+                    h_stats = run_category_crawl(
+                        site_key=T911_SITE_KEY,
+                        category_id=category_id,
+                        start_page=1,
+                        max_pages=1,
+                        known_ids=known_ids,
+                        dry_run=False,
+                        jitter=0.5,
+                        new_only=True,
+                        progress=progress,
+                        deadline=deadline,
+                    )
+                    total_new += int(h_stats.get("upserted", 0) or 0)
+                    h_max = h_stats.get("detected_max_pages")
+                    if isinstance(h_max, int) and h_max > 0 and not cat_state.get("catalog_completed"):
+                        max_pages = max(max_pages, h_max)
+                        cat_state["max_pages"] = max_pages
+
+                if curr_cursor <= max_pages:
+                    c_stats = run_category_crawl(
+                        site_key=T911_SITE_KEY,
+                        category_id=category_id,
+                        start_page=curr_cursor,
+                        max_pages=pages_per_category,
+                        known_ids=known_ids,
+                        dry_run=False,
+                        jitter=0.8,
+                        progress=progress,
+                        deadline=deadline,
+                    )
+                    total_new += int(c_stats.get("upserted", 0) or 0)
+                    if not c_stats.get("upsert_failed"):
+                        crawled = int(c_stats.get("pages_crawled", 0) or 0)
+                        if crawled > 0:
+                            cat_state["current_page"] = curr_cursor + crawled
+                    else:
+                        failed_categories.append(category_id)
+                    true_max = c_stats.get("true_max_pages")
+                    if isinstance(true_max, int) and true_max >= 0:
+                        cat_state["max_pages"] = max(1, true_max)
+                        cat_state["current_page"] = max(2, true_max + 1)
+                        cat_state["catalog_completed"] = True
+                        print(f"    [✓] {cat_key}: catalogue ends at page {true_max}; zone complete.")
+                    else:
+                        cat_state.pop("catalog_completed", None)
+                        detected_max = c_stats.get("detected_max_pages")
+                        if isinstance(detected_max, int) and detected_max > 0:
+                            cat_state["max_pages"] = max(int(cat_state.get("max_pages", 0) or 0), detected_max)
+
+                cat_progress["status"] = "failed" if category_id in failed_categories else "completed"
+            except Exception as e:
+                failed_categories.append(category_id)
+                cat_progress["status"] = "failed"
+                cat_progress["last_error"] = str(e)
+                log(f"  [!] 911 Tanhua zone [{category_id}] failed in isolation: {e}")
+
+            checkpoints[cat_key] = cat_state
+            save_t911_known_ids(known_ids)
+            save_checkpoints(checkpoints)
+            save_t911_progress(progress)
+
+        t_status = finalize_status(progress, failed_categories)
+        if stopped_early and t_status == "completed":
+            t_status = "partial"
+        FEED_STATUS["tanhua911"] = t_status
+        progress["finished_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        progress["totals"] = {"upserted": total_new}
+        save_t911_progress(progress)
+
+        log(f"\n  [OK] 911 Tanhua category sync complete. Records appended: {total_new}")
+        return total_new
+    except Exception as e:
+        FEED_STATUS["tanhua911"] = "failed"
+        log(f"  [!] 911 Tanhua sync error: {e}")
+        return 0
+
+
 # ─── Unified Cycle Executor ───────────────────────────────────────────────────
 
 def run_unified_sync_cycle(
@@ -1318,6 +1451,7 @@ def run_unified_sync_cycle(
     cn_pages: int = 1,
     fs_pages: int = 1,
     st_pages: int = 1,
+    t911_pages: int = 1,
     workers: int = 3,
     supabase_deadline: Optional[float] = None,
     cycle_rotation: int = 0,
@@ -1351,6 +1485,7 @@ def run_unified_sync_cycle(
             "chinese": 0,
             "fangsung": 0,
             "studios": 0,
+            "tanhua911": 0,
         }
 
     init_known_id_caches()
@@ -1417,6 +1552,7 @@ def run_unified_sync_cycle(
         "chinese": (run_chinese_sync, {"check_head": check_head, "pages_per_category": cn_pages}),
         "fangsung": (run_fangsung_sync, {"check_head": check_head, "pages_per_category": fs_pages}),
         "studios": (run_studios_sync, {"check_head": check_head, "pages_per_category": st_pages}),
+        "tanhua911": (run_tanhua911_sync, {"check_head": check_head, "pages_per_category": t911_pages}),
     }
     results: Dict[str, int] = {}
     total_feeds = len(feed_plan)
@@ -1437,6 +1573,7 @@ def run_unified_sync_cycle(
     cn_count = results.get("chinese", 0)
     fs_count = results.get("fangsung", 0)
     st_count = results.get("studios", 0)
+    t911_count = results.get("tanhua911", 0)
 
     failed_feeds = sorted(k for k, status in FEED_STATUS.items() if status == "failed")
     # A feed skipped at the session deadline is degraded, not healthy: it must
@@ -1485,6 +1622,7 @@ def run_unified_sync_cycle(
     log(f"  - Chinese:      {cn_count} new items ingested")
     log(f"  - Fangsung:     {fs_count} new videos ingested")
     log(f"  - Studios:      {st_count} new videos ingested")
+    log(f"  - 911 Tanhua:   {t911_count} new videos ingested")
     if failed_feeds:
         log(f"  - Failed feeds: {', '.join(failed_feeds)}")
     if partial_feeds:
@@ -1502,6 +1640,7 @@ def run_unified_sync_cycle(
         "chinese": cn_count,
         "fangsung": fs_count,
         "studios": st_count,
+        "tanhua911": t911_count,
     }
 
 
@@ -1754,6 +1893,7 @@ if __name__ == "__main__":
     parser.add_argument("--cn-pages", type=int, default=1, help="Pages per Chinese category to scrape per run")
     parser.add_argument("--fs-pages", type=int, default=1, help="Pages per fangsung region term to scrape per run")
     parser.add_argument("--st-pages", type=int, default=1, help="Pages per studios site section to scrape per run")
+    parser.add_argument("--t911-pages", type=int, default=1, help="Pages per 911 Tanhua category to scrape per run")
     parser.add_argument("--deep-chunk-pages", type=int, default=20, help="Pages per zone per deep-backfill chunk (default: 20)")
     parser.add_argument("--viral-mms-sites", action="store_true", help="Run only isolated Viral MMS sites sync")
     parser.add_argument("--samusar", action="store_true", help="Run only isolated Samusar Myanmar sync")
@@ -1762,6 +1902,7 @@ if __name__ == "__main__":
     parser.add_argument("--chinese", action="store_true", help="Run only the Chinese category sync cycle")
     parser.add_argument("--fangsung", action="store_true", help="Run only the fangsung category sync cycle")
     parser.add_argument("--studios", action="store_true", help="Run only the studios category sync cycle")
+    parser.add_argument("--tanhua911", action="store_true", help="Run only the 911 Tanhua category sync cycle")
     parser.add_argument("--thumbs", type=int, default=0, metavar="N", help="Generate sprite storyboards for N videos and exit")
     parser.add_argument("--check-head", action="store_true", default=True, help="Check Page 1 for latest releases")
     args = parser.parse_args()
@@ -1808,6 +1949,11 @@ if __name__ == "__main__":
             run_studios_sync(check_head=args.check_head, pages_per_category=args.st_pages)
         else:
             log("[STOP] Supabase unavailable; Studios sync did not start.")
+    elif args.tanhua911:
+        if wait_for_supabase_before_cycle():
+            run_tanhua911_sync(check_head=args.check_head, pages_per_category=args.t911_pages)
+        else:
+            log("[STOP] Supabase unavailable; 911 Tanhua sync did not start.")
     elif args.daemon:
         run_continuous_daemon(
             session_minutes=args.session_minutes,

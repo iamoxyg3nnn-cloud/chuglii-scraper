@@ -554,6 +554,56 @@ def get_fangsung_videos(source_site: Optional[str] = None, category: Optional[st
         return []
 
 
+def upsert_tanhua911_videos_batch(polished_records: List[Dict[str, Any]], retries: int = 4) -> Any:
+    """
+    Batch inserts or updates records strictly in scraper.tanhua911_videos.
+    Zero cross-contamination: never touches or falls back to any other table.
+    """
+    if not polished_records:
+        return {"success": True, "count": 0}
+
+    res = call_supabase_rpc("scraper_upsert_tanhua911_videos", {"items": polished_records}, retries=retries)
+    if rpc_result_succeeded(res):
+        return res
+
+    for attempt in range(retries):
+        try:
+            supabase = get_supabase_client()
+            response = supabase.rpc("scraper_upsert_tanhua911_videos", {"items": polished_records}).execute()
+            if rpc_result_succeeded(response.data):
+                return response.data
+            return {"success": False, "error": "RPC reported failure", "count": 0}
+        except Exception as e:
+            if attempt == retries - 1:
+                print(f"[!] Supabase tanhua911 upsert batch failed after {retries} attempts: {e}")
+                return {"success": False, "error": str(e), "count": 0}
+            wait_time = (attempt + 1) * 3
+            print(f"    [!] Database connection glitch ({type(e).__name__}), retrying in {wait_time}s (Attempt {attempt+1}/{retries})...")
+            time.sleep(wait_time)
+
+
+def get_tanhua911_videos(source_site: Optional[str] = None, category: Optional[str] = None, tag: Optional[str] = None, search: Optional[str] = None, sort: str = "newest", limit: int = 24, offset: int = 0) -> List[Dict[str, Any]]:
+    """
+    Retrieves stored records strictly from scraper.tanhua911_videos using RPC bridge.
+    """
+    supabase = get_supabase_client()
+    params = {
+        "p_source_site": source_site,
+        "p_category": category,
+        "p_tag": tag,
+        "p_search": search,
+        "p_sort": sort,
+        "p_limit": limit,
+        "p_offset": offset,
+    }
+    try:
+        res = supabase.rpc("scraper_get_tanhua911_videos", params).execute()
+        return res.data or []
+    except Exception as e:
+        print(f"[!] get_tanhua911_videos failed: {e}")
+        return []
+
+
 def upsert_studios_videos_batch(polished_records: List[Dict[str, Any]], retries: int = 4) -> Any:
     """
     Batch inserts or updates records in the per-site isolated studios tables

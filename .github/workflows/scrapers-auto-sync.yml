@@ -17,7 +17,7 @@ on:
         required: false
         default: '60'
       deep_backfill:
-        description: 'Activate deep backfill until archives are fully indexed (none | chinese | fangsung | studios | all)'
+        description: 'Activate deep backfill until archives are fully indexed (none | chinese | fangsung | studios | tanhua911 | all)'
         required: false
         default: 'none'
   schedule:
@@ -186,6 +186,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: python -X utf8 scraper/categories/studios/translate_backfill.py --limit 2000 --max-minutes 4 || true
 
+      - name: Backfill English Titles (911 Tanhua safety net)
+        # Same safety net for 911tanhua.com: ingest-time translation plus
+        # a catch-up pass so the English-only UI never shows CJK.
+        if: ${{ !cancelled() }}
+        run: python -X utf8 scraper/categories/tanhua911/translate_backfill.py --limit 2000 --max-minutes 4 || true
+
       # Archive sweep, dead-stream revalidation and the health gate are NOT
       # here: the 300-minute daemon plus a 60-minute sweep exceeded this job's
       # 355-minute timeout, so they never ran. They now live in
@@ -228,6 +234,10 @@ jobs:
             scraper/categories/studios/known_post_ids.json \
             scraper/categories/studios/progress.json \
             scraper/categories/studios/translation_cache.json \
+            scraper/categories/tanhua911/checkpoint.json \
+            scraper/categories/tanhua911/known_post_ids.json \
+            scraper/categories/tanhua911/progress.json \
+            scraper/categories/tanhua911/translation_cache.json \
             scraper/categories/chinese/translation_cache.json; do
             [ -f "$f" ] && git add "$f" || true
           done

@@ -1,0 +1,32 @@
+{
+  "status": "completed",
+  "categories": {
+    "tanhua911:tanhua-shipin": {
+      "category": "tanhua911:tanhua-shipin",
+      "mode": "resume",
+      "status": "completed",
+      "start_page": 1,
+      "end_page": 1,
+      "current_page": 1,
+      "pages_crawled": 1,
+      "items_found": 24,
+      "items_new": 24,
+      "skipped_known": 0,
+      "skipped_dead": 0,
+      "skipped_unresolved": 0,
+      "upserted": 24,
+      "errors": 0,
+      "last_error": null,
+      "started_at": "2026-12-05T07:14:07.750653+00:00",
+      "finished_at": "2026-12-05T07:15:02.257783+00:00"
+    }
+  },
+  "started_at": "2026-12-05T07:14:07.750711+00:00",
+  "updated_at": "2026-12-05T07:15:06.148781+00:00",
+  "failed_sites": [],
+  "degraded_sites": [],
+  "finished_at": "2026-12-05T07:15:06.148732+00:00",
+  "totals": {
+    "upserted": 24
+  }
+}

@@ -180,6 +180,7 @@ def _patch_cycle_dependencies(monkeypatch):
         "run_chinese_sync",
         "run_fangsung_sync",
         "run_studios_sync",
+        "run_tanhua911_sync",
     ):
         monkeypatch.setattr(unified, name, lambda **kwargs: 1)
     return unified, saved
@@ -339,6 +340,7 @@ def test_unified_cycle_skips_all_feeds_while_supabase_is_down(monkeypatch):
         "chinese": 0,
         "fangsung": 0,
         "studios": 0,
+        "tanhua911": 0,
     }
     assert called == []
     assert saved == {}

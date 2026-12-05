@@ -63,6 +63,7 @@ def _runner_name(feed: str) -> str:
         "chinese": "run_chinese_sync",
         "fangsung": "run_fangsung_sync",
         "studios": "run_studios_sync",
+        "tanhua911": "run_tanhua911_sync",
     }[feed]
 
 
@@ -157,6 +158,7 @@ def test_every_callee_the_cycle_hands_a_deadline_accepts_one():
         "chinese": unified.run_chinese_sync,
         "fangsung": unified.run_fangsung_sync,
         "studios": unified.run_studios_sync,
+        "tanhua911": unified.run_tanhua911_sync,
     }
     for name, fn in runners.items():
         assert "deadline" in inspect.signature(fn).parameters, name
@@ -165,6 +167,7 @@ def test_every_callee_the_cycle_hands_a_deadline_accepts_one():
         "scraper.categories.chinese.pipeline:run_category_crawl",
         "scraper.categories.fangsung.pipeline:run_category_crawl",
         "scraper.categories.studios.pipeline:run_category_crawl",
+        "scraper.categories.tanhua911.pipeline:run_category_crawl",
         "scraper.categories.onlyfans.pipeline:run_site_crawl",
         "scraper.categories.voyeurhouse.pipeline:run_site_crawl",
         "scraper.categories.viral-mms.sites_pipeline:run_site_crawl",

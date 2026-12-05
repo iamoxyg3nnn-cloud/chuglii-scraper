@@ -5,12 +5,12 @@
       "site": "desi49",
       "errors": 0,
       "status": "completed",
-      "upserted": 0,
+      "upserted": 1,
       "last_error": null,
-      "finished_at": "2026-12-05T07:29:24.607529+00:00",
+      "finished_at": "2026-12-05T15:54:30.728774+00:00",
       "items_found": 56,
-      "current_page": 68,
-      "skipped_dead": 56,
+      "current_page": 71,
+      "skipped_dead": 55,
       "pages_crawled": 1,
       "skipped_unresolved": 0
     },
@@ -20,7 +20,7 @@
       "status": "completed",
       "upserted": 0,
       "last_error": null,
-      "finished_at": "2026-12-05T07:29:26.212102+00:00",
+      "finished_at": "2026-12-05T15:54:31.508663+00:00",
       "items_found": 42,
       "current_page": 56,
       "skipped_dead": 42,
@@ -31,11 +31,11 @@
       "site": "spicymms",
       "errors": 0,
       "status": "completed",
-      "upserted": 18,
+      "upserted": 19,
       "last_error": null,
-      "finished_at": "2026-12-05T07:28:51.131392+00:00",
+      "finished_at": "2026-12-05T15:53:46.247446+00:00",
       "items_found": 20,
-      "current_page": 68,
+      "current_page": 71,
       "skipped_dead": 0,
       "pages_crawled": 1,
       "skipped_unresolved": 0
@@ -44,11 +44,11 @@
       "site": "indianbfclips",
       "errors": 0,
       "status": "completed",
-      "upserted": 16,
+      "upserted": 20,
       "last_error": null,
-      "finished_at": "2026-12-05T07:29:37.931504+00:00",
+      "finished_at": "2026-12-05T15:54:40.316805+00:00",
       "items_found": 20,
-      "current_page": 68,
+      "current_page": 71,
       "skipped_dead": 0,
       "pages_crawled": 1,
       "skipped_unresolved": 0
@@ -61,11 +61,11 @@
     "mydesi",
     "indianbfclips"
   ],
-  "updated_at": "2026-12-05T07:29:38.261534+00:00",
+  "updated_at": "2026-12-05T15:54:40.513006+00:00",
   "failed_sites": [],
   "degraded_sites": [],
-  "finished_at": "2026-12-05T07:29:38.261511+00:00",
+  "finished_at": "2026-12-05T15:54:40.512980+00:00",
   "totals": {
-    "upserted": 40
+    "upserted": 41
   }
 }

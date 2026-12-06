@@ -161,11 +161,34 @@ jobs:
           echo "Scan Interval:    ${INTERVAL_SECS} seconds"
           echo "=========================================================="
 
-          python -u scraper/unified_scraper.py \
-            --daemon \
-            --session-minutes "$SESSION_MINS" \
-            --interval "$INTERVAL_SECS" \
-            --workers 4
+          # Wall-clock guard. The job timeout is a hard kill: it takes the
+          # checkpoint commit and the successor dispatch with it, which is how
+          # the 24/7 chain died on 2026-11-27. A step-level timeout kills only
+          # the daemon, so the handoff steps below always get to run.
+          case "$SESSION_MINS" in ''|*[!0-9]*) SESSION_MINS=280 ;; esac
+          case "$INTERVAL_SECS" in ''|*[!0-9]*) INTERVAL_SECS=60 ;; esac
+          guard_secs=$(( (SESSION_MINS + 12) * 60 ))
+          if [ "$guard_secs" -gt 18000 ]; then guard_secs=18000; fi
+          echo "Daemon wall-clock guard: ${guard_secs}s (session ${SESSION_MINS}m + 12m handoff headroom)"
+
+          set +e
+          timeout --signal=TERM --kill-after=90s "${guard_secs}" \
+            python -u scraper/unified_scraper.py \
+              --daemon \
+              --session-minutes "$SESSION_MINS" \
+              --interval "$INTERVAL_SECS" \
+              --workers 4
+          daemon_rc=$?
+          set -e
+
+          if [ "$daemon_rc" -eq 0 ]; then
+            echo "[OK] Daemon exited cleanly at the handoff deadline."
+          elif [ "$daemon_rc" -eq 124 ] || [ "$daemon_rc" -eq 137 ] || [ "$daemon_rc" -eq 143 ]; then
+            echo "::warning title=Daemon hit the wall-clock guard::Session exceeded ${guard_secs}s and was stopped so the handoff steps could run."
+          else
+            echo "::error title=Daemon crashed::unified_scraper.py exited with ${daemon_rc}. The handoff steps still run so one bug cannot stop the 24/7 chain; this run is marked failed at the end."
+            echo "crashed=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Backfill English Titles (Chinese safety net)
         # Translation now happens at ingest, but this catches any rows that
@@ -198,9 +221,13 @@ jobs:
       # onlyfans-maintenance.yml, which is scheduled independently.
 
       - name: Persist Scraper Progress Checkpoints
+        id: checkpoints
         # Never commit/push checkpoints from a cancelled run: partial cycles can
         # poison known-ID caches, and cancellation must remain a hard stop.
+        # continue-on-error keeps the successor dispatch reachable when the push
+        # loses a race; the outcome is reported by the final gate step below.
         if: ${{ !cancelled() }}
+        continue-on-error: true
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
@@ -245,16 +272,34 @@ jobs:
             echo "[*] Checkpoint progress detected across scrapers. Committing updates..."
             git diff --staged --name-only || true
             git commit -m "chore: persist unified scrapers progress checkpoints [skip ci]"
-            git pull --rebase origin "${{ github.ref_name }}" || true
-            git push origin "${{ github.ref_name }}" || true
-            echo "[OK] All scraper progress checkpoints successfully saved to repo."
+            pushed=0
+            for attempt in 1 2 3; do
+              # Another run (or a manual push) may have moved main: rebase and
+              # retry instead of the old `|| true` that made a lost push look
+              # like success. Supabase already holds the cursors, so a failed
+              # push costs re-crawling, not data.
+              if git pull --rebase origin "${{ github.ref_name }}" && git push origin "${{ github.ref_name }}"; then
+                pushed=1
+                echo "[OK] Checkpoints pushed (attempt ${attempt})."
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              sleep $(( attempt * 5 ))
+            done
+            if [ "$pushed" -ne 1 ]; then
+              echo "::error title=Checkpoint push failed::Could not push the checkpoint commit after 3 attempts; the local commit dies with the runner."
+              exit 1
+            fi
           else
             echo "[*] No checkpoint changes to commit."
           fi
 
       - name: Autotrigger successor run without queuing
         id: self-chain
-        if: ${{ !cancelled() && steps.scraper-daemon.outcome == 'success' }}
+        # Dispatched even when the daemon crashed: the daemon step records the
+        # crash as an output and the final gate fails the run, so the chain
+        # never stops just because one session broke.
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -265,10 +310,53 @@ jobs:
 
           # Dispatches a successor that waits for this run to finish (serialized
           # concurrency), so checkpoint commits are never cancelled mid-write.
-          gh workflow run scrapers-auto-sync.yml \
-            --ref "${{ github.ref_name }}" \
-            -f triggered_by="self-chain" \
-            -f session_minutes="${{ github.event.inputs.session_minutes || '280' }}" \
-            -f interval_seconds="${{ github.event.inputs.interval_seconds || '60' }}" || true
+          #
+          # The old version ended in `|| true`: a rejected dispatch (expired
+          # token, missing actions:write, API hiccup) left the fleet dead with a
+          # green run, and the 6-hourly schedule could not recover it because it
+          # shares this concurrency group and gets cancelled while queued.
+          before=$(gh run list --workflow=scrapers-auto-sync.yml --limit 1 \
+                     --json databaseId --jq '.[0].databaseId // 0')
+          dispatched=0
+          for attempt in 1 2 3; do
+            gh workflow run scrapers-auto-sync.yml \
+              --ref "${{ github.ref_name }}" \
+              -f triggered_by="self-chain" \
+              -f session_minutes="${{ github.event.inputs.session_minutes || '280' }}" \
+              -f interval_seconds="${{ github.event.inputs.interval_seconds || '60' }}" || true
+            # `gh workflow run` exits 0 on 204 while the run is still being
+            # created, so verify that a *new* run id exists before believing it.
+            for _ in 1 2 3 4 5 6; do
+              sleep 10
+              newest=$(gh run list --workflow=scrapers-auto-sync.yml --limit 1 \
+                         --json databaseId --jq '.[0].databaseId // 0')
+              if [ "${newest:-0}" != "${before:-0}" ] && [ "${newest:-0}" != "0" ]; then
+                dispatched=1
+                break
+              fi
+            done
+            if [ "$dispatched" -eq 1 ]; then break; fi
+            echo "::warning::successor dispatch attempt ${attempt}/3 was not confirmed; retrying in 20s."
+            sleep 20
+          done
+
+          if [ "$dispatched" -ne 1 ]; then
+            echo "::error title=Successor dispatch failed::No successor run was created after 3 attempts. The fleet watchdog restarts the chain within 20 minutes; check actions:write and the GH_TOKEN."
+            exit 1
+          fi
 
           echo "[✓] Successor workflow dispatched. 24/7 handoff complete."
+
+      - name: Fail the run if the daemon crashed
+        # The chain must survive a daemon crash, but a crashed session has to be
+        # visible: the successor is already dispatched at this point.
+        if: ${{ always() && steps.scraper-daemon.outputs.crashed == 'true' }}
+        run: |
+          echo "::error title=Scraper daemon crashed::unified_scraper.py exited non-zero; see the daemon step."
+          exit 1
+
+      - name: Fail the run if the checkpoint push was lost
+        if: ${{ always() && steps.checkpoints.outcome == 'failure' }}
+        run: |
+          echo "::error title=Checkpoint push failed::Progress lives in Supabase, but the repo mirror of the cursors is stale."
+          exit 1

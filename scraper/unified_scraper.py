@@ -90,7 +90,25 @@ atexit.register(cleanup_orphan_browsers)
 def handle_shutdown_signal(sig, frame):
     log(f"\n[!] Signal {sig} received. Cleaning up orphan browser processes and exiting gracefully...")
     cleanup_orphan_browsers()
+    _flush_checkpoints()
     sys.exit(0)
+
+
+def _flush_checkpoints() -> None:
+    """Retries checkpoint writes that failed while the data plane was down.
+
+    Called on a clean exit and on SIGTERM/SIGINT: a queued cursor is worthless
+    once the runner is gone, because the next session trusts the remote value.
+    """
+    try:
+        from scraper.progress import flush_pending_checkpoints, pending_checkpoints
+
+        pending = pending_checkpoints()
+        if pending:
+            log(f"[*] Retrying {len(pending)} checkpoint write(s) queued during the outage...")
+            flush_pending_checkpoints(attempts=3)
+    except Exception as exc:
+        log(f"[!] Checkpoint flush skipped: {exc}")
 
 signal.signal(signal.SIGINT, handle_shutdown_signal)
 if hasattr(signal, "SIGTERM"):
@@ -1761,6 +1779,7 @@ def run_continuous_daemon(
             log(f"\n[HANDOFF] Session limit reached ({elapsed / 60:.1f}m / {session_minutes}m).")
             log("[HANDOFF] Exiting cleanly so successor job can run without queuing.")
             cleanup_orphan_browsers()
+            _flush_checkpoints()
             break
 
         # Never scrape while the data plane is down: rows would be lost and the
@@ -1815,6 +1834,7 @@ def run_continuous_daemon(
                 if time.time() >= supabase_handoff_deadline - 180:
                     log("\n[HANDOFF] Deep backfill consumed the session. Exiting cleanly.")
                     cleanup_orphan_browsers()
+                    _flush_checkpoints()
                     break
         except Exception as e:
             log(f"[!] Deep backfill error: {e}")
@@ -1822,6 +1842,7 @@ def run_continuous_daemon(
         elapsed = time.time() - start_time
         remaining = max_seconds - elapsed
         log(f"\n>>> CYCLE #{cycle} | Session elapsed: {elapsed / 60:.1f}m | Remaining: {remaining / 60:.1f}m <<<")
+        _flush_checkpoints()
         try:
             from scraper.proxy_pool import status as _proxy_status
             from scraper.net import blocked_hosts as _blocked_hosts

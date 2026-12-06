@@ -650,6 +650,29 @@ def cf_host_status(host: Optional[str] = None) -> Dict[str, Any]:
     return {h: _one(h) for h in set(list(_CF_SOLVES) + list(_CF_SESSIONS))}
 
 
+def _note_solve_failure(host: str, reason: str = "") -> None:
+    """Count a failed browser solve and cool the host down when it is hopeless.
+
+    Both failure shapes must count. madouhd.cc answers 466, which Playwright
+    surfaces as a raised ``ERR_HTTP_RESPONSE_CODE_FAILURE`` instead of a status,
+    so the exception path is the common one for hard IP blocks. It used to skip
+    the accounting entirely: the host was never declared unsolvable and every
+    URL of its 40+ zones launched (and threw away) its own browser.
+    """
+    failed = _CF_FAILED_SOLVES.get(host, 0) + 1
+    _CF_FAILED_SOLVES[host] = failed
+    if failed >= _at_least(CF_MAX_FAILED_SOLVES, 2):
+        # hotscopes.net answers 403 to this runner even through a solved
+        # browser. Retrying it every cycle wasted ~7 minutes per host per
+        # session; after two hopeless solves we stop launching browsers
+        # for it and let the proxy tier (which fails fast) answer.
+        _CF_COOLDOWN_UNTIL[host] = time.time() + CF_HOPELESS_COOLDOWN
+        print(
+            f"    [!] {host} is not solvable from this runner{reason}; no more browser "
+            f"solves for {int(CF_HOPELESS_COOLDOWN / 60)} min."
+        )
+
+
 def _solve_cloudflare(url: str, host: str, timeout_ms: int = 45000) -> Optional[Page]:
     """Solve a Cloudflare challenge with Scrapling's stealth browser.
 
@@ -709,6 +732,7 @@ def _stealth_fetch(
             resp = StealthyFetcher.fetch(url, **kwargs)
         except Exception as exc:
             print(f"    [!] Scrapling fetch failed for {host}: {exc}")
+            _note_solve_failure(host)
             return None
 
         status = getattr(resp, "status", 0) or 0
@@ -720,19 +744,8 @@ def _stealth_fetch(
         body = bytes(getattr(resp, "body", b"") or b"")
         headers = dict(getattr(resp, "headers", {}) or {})
         if status != 200 or is_cf_challenge(status, body, headers):
-            failed = _CF_FAILED_SOLVES.get(host, 0) + 1
-            _CF_FAILED_SOLVES[host] = failed
             print(f"    [!] Still blocked on {host} after stealth fetch (HTTP {status}).")
-            if failed >= _at_least(CF_MAX_FAILED_SOLVES, 2):
-                # hotscopes.net answers 403 to this runner even through a solved
-                # browser. Retrying it every cycle wasted ~7 minutes per host per
-                # session; after two hopeless solves we stop launching browsers
-                # for it and let the proxy tier (which fails fast) answer.
-                _CF_COOLDOWN_UNTIL[host] = time.time() + CF_HOPELESS_COOLDOWN
-                print(
-                    f"    [!] {host} is not solvable from this runner; no more browser "
-                    f"solves for {int(CF_HOPELESS_COOLDOWN / 60)} min."
-                )
+            _note_solve_failure(host)
             return None
 
         cookies: Dict[str, str] = {}

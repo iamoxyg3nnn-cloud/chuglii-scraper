@@ -7,6 +7,7 @@ times.
 from __future__ import annotations
 
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -508,3 +509,30 @@ def test_blocked_host_tries_several_distinct_free_proxies(monkeypatch):
     assert len(asked) == 4
     # Every request excluded everything already tried, so no proxy is retried.
     assert asked[-1] == set(offered[:3])
+
+
+def test_raised_stealth_fetch_counts_as_a_failed_solve(monkeypatch):
+    """madouhd.cc answers 466, which Playwright raises instead of returning.
+
+    Run 47568868968 shows 8 "Scrapling fetch failed for madouhd.cc" lines and no
+    matching "not solvable" cooldown, i.e. every URL of a 40-zone category paid
+    for its own (doomed) browser launch. The exception path must count.
+    """
+    import scrapling.fetchers as fetchers
+
+    def _boom(*_a, **_kw):
+        raise RuntimeError("Page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at https://madouhd.cc/")
+
+    monkeypatch.setattr(fetchers.StealthyFetcher, "fetch", staticmethod(_boom))
+    host = "madouhd.test"
+    net._CF_SOLVES.pop(host, None)
+    net._CF_FAILED_SOLVES.pop(host, None)
+    net._CF_COOLDOWN_UNTIL.pop(host, None)
+    net._CF_LAST_SOLVE.pop(host, None)
+
+    for _ in range(net._at_least(net.CF_MAX_FAILED_SOLVES, 2)):
+        assert net._stealth_fetch(f"https://{host}/video/1", host) is None
+        net._CF_LAST_SOLVE.pop(host, None)
+
+    assert net._CF_COOLDOWN_UNTIL[host] > time.time(), "host should be cooled down"
+    assert net._stealth_fetch(f"https://{host}/video/2", host) is None

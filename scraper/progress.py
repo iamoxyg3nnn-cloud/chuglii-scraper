@@ -25,6 +25,8 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+import threading
+import time
 from pathlib import Path
 from typing import Any, Dict, Iterable, Optional, Set
 
@@ -36,6 +38,73 @@ from scraper.db import (
 )
 
 _CHUNK_SIZE = 500
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Pending remote writes
+# ─────────────────────────────────────────────────────────────────────────────
+# ``save_checkpoint`` used to print "remote sync must be retried" and nothing
+# ever retried it. During a Supabase/Cloudflare 530 episode the cursor therefore
+# only existed on the local cache, which the runner throws away -- the next
+# session resumed from the stale remote cursor and re-crawled everything.
+# Failed writes are now queued (memory + a small JSON file under scraper/.cache)
+# and flushed at the next cycle boundary and at session handoff.
+_PENDING_FILE = Path(__file__).with_name(".cache") / "pending_checkpoints.json"
+_PENDING: Dict[str, Dict[str, Any]] = {}
+_PENDING_LOADED = False
+_PENDING_LOCK = threading.Lock()
+
+
+def _pending_load() -> None:
+    global _PENDING_LOADED
+    if _PENDING_LOADED:
+        return
+    _PENDING_LOADED = True
+    raw = read_json_file(_PENDING_FILE, {})
+    if isinstance(raw, dict):
+        for key, value in raw.items():
+            if isinstance(value, dict):
+                _PENDING[str(key)] = value
+
+
+def _pending_save() -> None:
+    write_json_file(_PENDING_FILE, _PENDING)
+
+
+def pending_checkpoints() -> Dict[str, Dict[str, Any]]:
+    """Diagnostics: checkpoint keys whose remote write has not landed yet."""
+    with _PENDING_LOCK:
+        _pending_load()
+        return dict(_PENDING)
+
+
+def flush_pending_checkpoints(attempts: int = 2) -> int:
+    """Retries every queued checkpoint write. Returns how many landed.
+
+    Best-effort and non-fatal: a still-offline data plane keeps the entry queued
+    for the next boundary instead of losing the cursor.
+    """
+    with _PENDING_LOCK:
+        _pending_load()
+        if not _PENDING:
+            return 0
+        flushed = 0
+        for key, state in list(_PENDING.items()):
+            for attempt in range(max(1, int(attempts))):
+                try:
+                    ok = bool(set_scraper_checkpoint(key, state))
+                except Exception as exc:  # pragma: no cover - network failure
+                    print(f"[!] Retrying checkpoint '{key}' failed: {exc}")
+                    ok = False
+                if ok:
+                    _PENDING.pop(key, None)
+                    flushed += 1
+                    print(f"[✓] Queued checkpoint '{key}' synced to Supabase.")
+                    break
+                if attempt + 1 < max(1, int(attempts)):
+                    time.sleep(3.0 * (attempt + 1))
+        if flushed:
+            _pending_save()
+        return flushed
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -117,13 +186,26 @@ def save_checkpoint(key: str, state: Dict[str, Any], local_file: Optional[Path] 
     decide whether it is safe to keep advancing a cursor.
     """
     write_json_file(local_file, state)
+    # The local mirror can be committed by the workflow, but a fresh runner must
+    # not depend on it: try the queued backlog first so a flaky window cannot
+    # leave the remote cursor behind for good.
+    flush_pending_checkpoints(attempts=1)
     try:
         ok = bool(set_scraper_checkpoint(key, state))
     except Exception as exc:  # pragma: no cover - network failure
         print(f"[!] Could not save remote checkpoint '{key}': {exc}")
         ok = False
-    if not ok:
-        print(f"[!] Checkpoint '{key}' is only cached locally; remote sync must be retried.")
+    with _PENDING_LOCK:
+        _pending_load()
+        if ok:
+            _PENDING.pop(key, None)
+        else:
+            _PENDING[key] = dict(state)
+            print(
+                f"[!] Checkpoint '{key}' is only cached locally; queued for retry "
+                f"({len(_PENDING)} pending)."
+            )
+        _pending_save()
     return ok
 
 

@@ -5,12 +5,12 @@
       "site": "desi49",
       "errors": 0,
       "status": "completed",
-      "upserted": 13,
+      "upserted": 1,
       "last_error": null,
-      "finished_at": "2026-12-06T08:07:22.663398+00:00",
+      "finished_at": "2026-12-06T15:34:15.184040+00:00",
       "items_found": 56,
-      "current_page": 74,
-      "skipped_dead": 43,
+      "current_page": 76,
+      "skipped_dead": 55,
       "pages_crawled": 1,
       "skipped_unresolved": 0
     },
@@ -20,7 +20,7 @@
       "status": "completed",
       "upserted": 0,
       "last_error": null,
-      "finished_at": "2026-12-06T08:07:23.527741+00:00",
+      "finished_at": "2026-12-06T15:34:16.289153+00:00",
       "items_found": 42,
       "current_page": 56,
       "skipped_dead": 42,
@@ -33,9 +33,9 @@
       "status": "completed",
       "upserted": 17,
       "last_error": null,
-      "finished_at": "2026-12-06T08:07:10.815643+00:00",
+      "finished_at": "2026-12-06T15:34:05.480866+00:00",
       "items_found": 20,
-      "current_page": 74,
+      "current_page": 76,
       "skipped_dead": 0,
       "pages_crawled": 1,
       "skipped_unresolved": 0
@@ -46,9 +46,9 @@
       "status": "completed",
       "upserted": 20,
       "last_error": null,
-      "finished_at": "2026-12-06T08:07:31.980380+00:00",
+      "finished_at": "2026-12-06T15:34:30.844069+00:00",
       "items_found": 20,
-      "current_page": 74,
+      "current_page": 76,
       "skipped_dead": 0,
       "pages_crawled": 1,
       "skipped_unresolved": 0
@@ -61,11 +61,11 @@
     "mydesi",
     "indianbfclips"
   ],
-  "updated_at": "2026-12-06T08:07:32.236475+00:00",
+  "updated_at": "2026-12-06T15:34:31.113519+00:00",
   "failed_sites": [],
   "degraded_sites": [],
-  "finished_at": "2026-12-06T08:07:32.236460+00:00",
+  "finished_at": "2026-12-06T15:34:31.113499+00:00",
   "totals": {
-    "upserted": 54
+    "upserted": 49
   }
 }

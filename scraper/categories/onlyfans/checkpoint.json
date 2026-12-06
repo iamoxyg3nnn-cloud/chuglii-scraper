@@ -1,18 +1,18 @@
 {
   "influencersgonewild": {
-    "max_pages": 464,
+    "max_pages": 467,
     "stall_count": 0,
-    "current_page": 464
+    "current_page": 467
   },
   "sheeshfans": {
-    "max_pages": 810,
+    "max_pages": 811,
     "stall_count": 0,
-    "current_page": 468
+    "current_page": 471
   },
   "borntobefuck": {
     "max_pages": 80,
     "stall_count": 0,
-    "current_page": 37
+    "current_page": 40
   },
   "uncutx": {
     "max_pages": 10,
@@ -20,5 +20,5 @@
   },
   "total_ingested": 0,
   "total_merged": 0,
-  "timestamp": "2026-12-05 20:30:47"
+  "timestamp": "2026-12-06 00:42:11"
 }

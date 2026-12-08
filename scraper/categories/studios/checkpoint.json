@@ -2,27 +2,27 @@
   "total_ingested": 0,
   "madouer:1": {
     "max_pages": 1176,
-    "current_page": 93,
+    "current_page": 95,
     "remaining_pages": 1126
   },
   "madouer:3": {
     "max_pages": 962,
-    "current_page": 92,
+    "current_page": 94,
     "remaining_pages": 918
   },
   "madouer:4": {
     "max_pages": 289,
-    "current_page": 92,
+    "current_page": 94,
     "remaining_pages": 243
   },
   "madouer:5": {
-    "max_pages": 2374,
-    "current_page": 91,
+    "max_pages": 2376,
+    "current_page": 93,
     "remaining_pages": 2322
   },
   "madouer:6": {
     "max_pages": 100,
-    "current_page": 88,
+    "current_page": 90,
     "remaining_pages": 59
   },
   "madouer:7": {
@@ -51,12 +51,12 @@
   },
   "madouer:13": {
     "max_pages": 86,
-    "current_page": 84,
+    "current_page": 86,
     "remaining_pages": 46
   },
   "madouer:14": {
     "max_pages": 102,
-    "current_page": 84,
+    "current_page": 86,
     "remaining_pages": 61
   },
   "madouer:15": {
@@ -78,17 +78,17 @@
   },
   "madouer:22": {
     "max_pages": 611,
-    "current_page": 79,
+    "current_page": 81,
     "remaining_pages": 567
   },
   "madouer:31": {
     "max_pages": 164,
-    "current_page": 78,
+    "current_page": 80,
     "remaining_pages": 124
   },
   "madouer:32": {
     "max_pages": 157,
-    "current_page": 76,
+    "current_page": 78,
     "remaining_pages": 118
   },
   "dasj91:aifl": {
@@ -152,23 +152,23 @@
     "remaining_pages": 258
   },
   "madouhd:cate14": {
-    "max_pages": 514,
+    "max_pages": 50,
     "current_page": 51,
     "remaining_pages": 484
   },
   "madouhd:cate15": {
     "max_pages": 389,
-    "current_page": 49,
+    "current_page": 50,
     "remaining_pages": 361
   },
   "madouhd:cate17": {
     "max_pages": 51,
-    "current_page": 47,
+    "current_page": 48,
     "remaining_pages": 23
   },
   "madouhd:cate18": {
     "max_pages": 249,
-    "current_page": 45,
+    "current_page": 46,
     "remaining_pages": 221
   },
   "madouhd:cate19": {
@@ -177,7 +177,7 @@
   },
   "madouhd:cate20": {
     "max_pages": 108,
-    "current_page": 45,
+    "current_page": 46,
     "remaining_pages": 79
   },
   "madouhd:cate21": {
@@ -221,7 +221,7 @@
   },
   "madouhd:cate9": {
     "max_pages": 227,
-    "current_page": 40,
+    "current_page": 41,
     "remaining_pages": 202
   },
   "madouhd:cate27": {
@@ -315,27 +315,27 @@
   },
   "madouhd:cate55": {
     "max_pages": 475,
-    "current_page": 29,
+    "current_page": 30,
     "remaining_pages": 462
   },
   "madouhd:cate56": {
     "max_pages": 162,
-    "current_page": 29,
+    "current_page": 30,
     "remaining_pages": 150
   },
   "madouhd:cate57": {
-    "max_pages": 50,
+    "max_pages": 26,
     "current_page": 27,
     "remaining_pages": 38
   },
   "madouhd:cate58": {
     "max_pages": 330,
-    "current_page": 27,
+    "current_page": 28,
     "remaining_pages": 319
   },
   "madouhd:cate59": {
     "max_pages": 111,
-    "current_page": 24,
+    "current_page": 25,
     "remaining_pages": 103
   },
   "madouhd:cate60": {
@@ -350,7 +350,7 @@
   },
   "madouhd:cate62": {
     "max_pages": 123,
-    "current_page": 21,
+    "current_page": 22,
     "remaining_pages": 116
   },
   "madouhd:cate63": {
@@ -360,22 +360,22 @@
   },
   "madouhd:cate64": {
     "max_pages": 154,
-    "current_page": 17,
+    "current_page": 18,
     "remaining_pages": 149
   },
   "madouhd:cate65": {
     "max_pages": 50,
-    "current_page": 20,
+    "current_page": 21,
     "remaining_pages": 45
   },
   "madouhd:cate66": {
     "max_pages": 50,
-    "current_page": 18,
+    "current_page": 19,
     "remaining_pages": 47
   },
   "madouhd:cate68": {
     "max_pages": 66,
-    "current_page": 19,
+    "current_page": 20,
     "remaining_pages": 62
   },
   "madouhd:cate69": {
@@ -385,7 +385,7 @@
   },
   "madouhd:cate70": {
     "max_pages": 50,
-    "current_page": 15,
+    "current_page": 16,
     "remaining_pages": 47
   },
   "madouhd:cate73": {
@@ -400,12 +400,12 @@
   },
   "madouhd:cate75": {
     "max_pages": 50,
-    "current_page": 12,
+    "current_page": 13,
     "remaining_pages": 48
   },
   "madouhd:cate76": {
     "max_pages": 55,
-    "current_page": 10,
+    "current_page": 11,
     "remaining_pages": 50
   },
   "madouhd:cate77": {
@@ -415,7 +415,7 @@
   },
   "madouhd:cate79": {
     "max_pages": 50,
-    "current_page": 8,
+    "current_page": 9,
     "remaining_pages": 50
   },
   "madouhd:cate80": {
@@ -425,12 +425,12 @@
   },
   "madouhd:cate81": {
     "max_pages": 50,
-    "current_page": 8,
+    "current_page": 9,
     "remaining_pages": 50
   },
   "madouhd:cate82": {
     "max_pages": 50,
-    "current_page": 6,
+    "current_page": 7,
     "remaining_pages": 50
   },
   "madouhd:cate83": {
@@ -440,7 +440,7 @@
   },
   "madouhd:cate84": {
     "max_pages": 50,
-    "current_page": 6,
+    "current_page": 7,
     "remaining_pages": 50
   },
   "madouhd:cate85": {
@@ -470,7 +470,7 @@
   },
   "madouhd:cate90": {
     "max_pages": 50,
-    "current_page": 7,
+    "current_page": 8,
     "remaining_pages": 50
   },
   "madouhd:cate91": {
@@ -485,12 +485,12 @@
   },
   "madouhd:cate93": {
     "max_pages": 50,
-    "current_page": 6,
+    "current_page": 7,
     "remaining_pages": 50
   },
   "madouhd:cate94": {
     "max_pages": 50,
-    "current_page": 5,
+    "current_page": 6,
     "remaining_pages": 50
   },
   "madouhd:cate95": {
@@ -515,12 +515,12 @@
   },
   "madouhd:cate101": {
     "max_pages": 50,
-    "current_page": 4,
+    "current_page": 5,
     "remaining_pages": 50
   },
   "madouhd:cate102": {
     "max_pages": 50,
-    "current_page": 3,
+    "current_page": 4,
     "remaining_pages": 50
   },
   "madouhd:cate103": {
@@ -530,12 +530,12 @@
   },
   "madouhd:cate104": {
     "max_pages": 50,
-    "current_page": 3,
+    "current_page": 4,
     "remaining_pages": 50
   },
   "madouhd:cate105": {
     "max_pages": 50,
-    "current_page": 3,
+    "current_page": 4,
     "remaining_pages": 50
   },
   "madouhd:cate106": {
@@ -847,5 +847,5 @@
     "max_pages": 4097,
     "current_page": 4
   },
-  "timestamp": "2026-12-08 17:36:35"
+  "timestamp": "2026-12-08 22:10:58"
 }

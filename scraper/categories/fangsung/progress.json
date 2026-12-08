@@ -8,17 +8,17 @@
       "start_page": 1,
       "end_page": 1,
       "current_page": 0,
-      "pages_crawled": 1,
-      "items_found": 20,
+      "pages_crawled": 0,
+      "items_found": 0,
       "items_new": 0,
-      "skipped_known": 20,
+      "skipped_known": 0,
       "skipped_dead": 0,
       "skipped_unresolved": 0,
       "upserted": 0,
-      "errors": 0,
-      "last_error": null,
-      "started_at": "2026-12-08T10:31:52.905427+00:00",
-      "finished_at": "2026-12-08T10:32:40.987787+00:00"
+      "errors": 1,
+      "last_error": "listing unavailable on page 1: HTTP 403 on https://www.fangsung.com/a%E7%89%87/search/%E5%8F%B0%E6%B9%BE?page=1",
+      "started_at": "2026-12-08T15:17:51.113507+00:00",
+      "finished_at": "2026-12-08T15:19:11.685100+00:00"
     },
     "fangsung:国产": {
       "category": "fangsung:国产",
@@ -36,8 +36,8 @@
       "upserted": 0,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-08T10:32:53.938974+00:00",
-      "finished_at": "2026-12-08T10:33:38.659381+00:00"
+      "started_at": "2026-12-08T15:20:33.627192+00:00",
+      "finished_at": "2026-12-08T15:21:20.893813+00:00"
     },
     "fangsung:大陆": {
       "category": "fangsung:大陆",
@@ -55,8 +55,8 @@
       "upserted": 0,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-08T10:38:00.284177+00:00",
-      "finished_at": "2026-12-08T10:38:28.325725+00:00"
+      "started_at": "2026-12-08T15:27:37.986718+00:00",
+      "finished_at": "2026-12-08T15:28:26.980384+00:00"
     },
     "fangsung:欧美": {
       "category": "fangsung:欧美",
@@ -74,8 +74,8 @@
       "upserted": 0,
       "errors": 1,
       "last_error": "listing unavailable on page 1: HTTP 403 on https://www.fangsung.com/a%E7%89%87/search/%E6%AC%A7%E7%BE%8E?page=1",
-      "started_at": "2026-12-08T10:33:38.999915+00:00",
-      "finished_at": "2026-12-08T10:34:59.549716+00:00"
+      "started_at": "2026-12-08T15:21:21.174477+00:00",
+      "finished_at": "2026-12-08T15:22:41.983495+00:00"
     },
     "fangsung:泰国": {
       "category": "fangsung:泰国",
@@ -84,20 +84,39 @@
       "start_page": 1,
       "end_page": 1,
       "current_page": 0,
-      "pages_crawled": 1,
-      "items_found": 19,
+      "pages_crawled": 0,
+      "items_found": 0,
       "items_new": 0,
-      "skipped_known": 19,
+      "skipped_known": 0,
       "skipped_dead": 0,
       "skipped_unresolved": 0,
       "upserted": 0,
-      "errors": 0,
-      "last_error": null,
-      "started_at": "2026-12-08T10:37:42.574826+00:00",
-      "finished_at": "2026-12-08T10:37:53.024385+00:00"
+      "errors": 1,
+      "last_error": "listing unavailable on page 1: HTTP 403 on https://www.fangsung.com/a%E7%89%87/search/%E6%B3%B0%E5%9B%BD?page=1",
+      "started_at": "2026-12-08T15:24:55.849593+00:00",
+      "finished_at": "2026-12-08T15:26:16.207977+00:00"
     },
     "fangsung:越南": {
       "category": "fangsung:越南",
+      "mode": "new_only",
+      "status": "completed",
+      "start_page": 1,
+      "end_page": 1,
+      "current_page": 0,
+      "pages_crawled": 0,
+      "items_found": 0,
+      "items_new": 0,
+      "skipped_known": 0,
+      "skipped_dead": 0,
+      "skipped_unresolved": 0,
+      "upserted": 0,
+      "errors": 1,
+      "last_error": "listing unavailable on page 1: HTTP 403 on https://www.fangsung.com/a%E7%89%87/search/%E8%B6%8A%E5%8D%97?page=1",
+      "started_at": "2026-12-08T15:26:16.954529+00:00",
+      "finished_at": "2026-12-08T15:27:37.412770+00:00"
+    },
+    "fangsung:韩国": {
+      "category": "fangsung:韩国",
       "mode": "new_only",
       "status": "completed",
       "start_page": 1,
@@ -112,27 +131,8 @@
       "upserted": 0,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-08T10:37:53.378608+00:00",
-      "finished_at": "2026-12-08T10:37:59.953155+00:00"
-    },
-    "fangsung:韩国": {
-      "category": "fangsung:韩国",
-      "mode": "new_only",
-      "status": "completed",
-      "start_page": 1,
-      "end_page": 1,
-      "current_page": 0,
-      "pages_crawled": 0,
-      "items_found": 0,
-      "items_new": 0,
-      "skipped_known": 0,
-      "skipped_dead": 0,
-      "skipped_unresolved": 0,
-      "upserted": 0,
-      "errors": 1,
-      "last_error": "listing unavailable on page 1: HTTP 403 on https://www.fangsung.com/a%E7%89%87/search/%E9%9F%A9%E5%9B%BD?page=1",
-      "started_at": "2026-12-08T10:35:00.286472+00:00",
-      "finished_at": "2026-12-08T10:36:20.782177+00:00"
+      "started_at": "2026-12-08T15:22:43.312465+00:00",
+      "finished_at": "2026-12-08T15:23:32.697007+00:00"
     },
     "fangsung:香港": {
       "category": "fangsung:香港",
@@ -150,8 +150,8 @@
       "upserted": 0,
       "errors": 1,
       "last_error": "listing unavailable on page 1: HTTP 403 on https://www.fangsung.com/a%E7%89%87/search/%E9%A6%99%E6%B8%AF?page=1",
-      "started_at": "2026-12-08T10:36:21.561226+00:00",
-      "finished_at": "2026-12-08T10:37:41.971285+00:00"
+      "started_at": "2026-12-08T15:23:34.746064+00:00",
+      "finished_at": "2026-12-08T15:24:55.165400+00:00"
     },
     "fangsung:中国AV": {
       "category": "fangsung:中国AV",
@@ -160,25 +160,6 @@
       "start_page": 1,
       "end_page": 1,
       "current_page": 0,
-      "pages_crawled": 1,
-      "items_found": 20,
-      "items_new": 0,
-      "skipped_known": 20,
-      "skipped_dead": 0,
-      "skipped_unresolved": 0,
-      "upserted": 0,
-      "errors": 0,
-      "last_error": null,
-      "started_at": "2026-12-08T10:32:41.584679+00:00",
-      "finished_at": "2026-12-08T10:32:53.472299+00:00"
-    },
-    "fangsung:日本AV": {
-      "category": "fangsung:日本AV",
-      "mode": "resume",
-      "status": "completed",
-      "start_page": 185,
-      "end_page": 185,
-      "current_page": 184,
       "pages_crawled": 0,
       "items_found": 0,
       "items_new": 0,
@@ -187,9 +168,28 @@
       "skipped_unresolved": 0,
       "upserted": 0,
       "errors": 1,
-      "last_error": "listing unavailable on page 185: HTTP 403 on https://www.fangsung.com/a%E7%89%87/search/%E6%97%A5%E6%9C%ACAV?page=185",
-      "started_at": "2026-12-08T10:30:27.564956+00:00",
-      "finished_at": "2026-12-08T10:31:52.565775+00:00"
+      "last_error": "listing unavailable on page 1: HTTP 403 on https://www.fangsung.com/a%E7%89%87/search/%E4%B8%AD%E5%9B%BDAV?page=1",
+      "started_at": "2026-12-08T15:19:12.433890+00:00",
+      "finished_at": "2026-12-08T15:20:32.902427+00:00"
+    },
+    "fangsung:日本AV": {
+      "category": "fangsung:日本AV",
+      "mode": "resume",
+      "status": "completed",
+      "start_page": 185,
+      "end_page": 185,
+      "current_page": 185,
+      "pages_crawled": 1,
+      "items_found": 20,
+      "items_new": 14,
+      "skipped_known": 0,
+      "skipped_dead": 0,
+      "skipped_unresolved": 6,
+      "upserted": 14,
+      "errors": 0,
+      "last_error": null,
+      "started_at": "2026-12-08T15:14:12.540513+00:00",
+      "finished_at": "2026-12-08T15:17:50.651157+00:00"
     }
   },
   "started_at": "2026-11-25T13:52:42.800733+00:00",
@@ -206,10 +206,10 @@
     "越南",
     "大陆"
   ],
-  "updated_at": "2026-12-08T10:38:28.657391+00:00",
-  "finished_at": "2026-12-08T10:38:28Z",
+  "updated_at": "2026-12-08T15:28:27.445204+00:00",
+  "finished_at": "2026-12-08T15:28:27Z",
   "totals": {
-    "upserted": 0
+    "upserted": 14
   },
   "failed_sites": [],
   "degraded_sites": []

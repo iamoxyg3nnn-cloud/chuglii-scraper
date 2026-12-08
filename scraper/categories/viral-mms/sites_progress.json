@@ -55,17 +55,12 @@
     }
   },
   "started_at": "2026-11-26T07:10:50.794371+00:00",
-  "sites_requested": [
-    "spicymms",
-    "desi49",
-    "mydesi",
-    "indianbfclips"
-  ],
-  "updated_at": "2026-12-08T01:42:08.174587+00:00",
+  "sites_requested": [],
+  "updated_at": "2026-12-08T07:51:17.979003+00:00",
   "failed_sites": [],
   "degraded_sites": [],
-  "finished_at": "2026-12-08T01:42:08.174568+00:00",
+  "finished_at": "2026-12-08T07:51:17.978978+00:00",
   "totals": {
-    "upserted": 85
+    "upserted": 0
   }
 }

@@ -3,32 +3,32 @@
   "uxj838238:20110496": {
     "max_pages": 1140,
     "stall_count": 0,
-    "current_page": 74,
-    "remaining_pages": 1070
+    "current_page": 76,
+    "remaining_pages": 1067
   },
   "uxj838238:20030496": {
     "max_pages": 693,
     "stall_count": 0,
-    "current_page": 67,
-    "remaining_pages": 631
+    "current_page": 69,
+    "remaining_pages": 627
   },
   "uxj838238:20040496": {
     "max_pages": 1044,
     "stall_count": 0,
-    "current_page": 68,
-    "remaining_pages": 981
+    "current_page": 70,
+    "remaining_pages": 977
   },
   "uxj838238:20050496": {
     "max_pages": 1976,
     "stall_count": 0,
-    "current_page": 66,
-    "remaining_pages": 1915
+    "current_page": 68,
+    "remaining_pages": 1911
   },
   "uxj838238:20090496": {
     "max_pages": 2444,
     "stall_count": 0,
-    "current_page": 62,
-    "remaining_pages": 2387
+    "current_page": 64,
+    "remaining_pages": 2383
   },
   "uxj838238:20100496": {
     "max_pages": 231,
@@ -44,13 +44,13 @@
   },
   "uxj838238:20080496": {
     "max_pages": 661,
-    "current_page": 55,
-    "remaining_pages": 609
+    "current_page": 56,
+    "remaining_pages": 607
   },
   "uxj838238:20120496": {
     "max_pages": 396,
-    "current_page": 257,
-    "remaining_pages": 296
+    "current_page": 397,
+    "remaining_pages": 140
   },
   "uxj838238:20010496": {
     "max_pages": 224,
@@ -70,8 +70,8 @@
   },
   "uxj838238:20150496": {
     "max_pages": 1291,
-    "current_page": 49,
-    "remaining_pages": 1245
+    "current_page": 51,
+    "remaining_pages": 1243
   },
   "uxj838238:20160496": {
     "max_pages": 167,
@@ -80,8 +80,8 @@
   },
   "uxj838238:20170496": {
     "max_pages": 968,
-    "current_page": 45,
-    "remaining_pages": 926
+    "current_page": 47,
+    "remaining_pages": 924
   },
   "uxj838238:20180496": {
     "max_pages": 105,
@@ -100,8 +100,8 @@
   },
   "uxj838238:20210496": {
     "max_pages": 766,
-    "current_page": 42,
-    "remaining_pages": 727
+    "current_page": 44,
+    "remaining_pages": 725
   },
   "uxj838238:20220496": {
     "max_pages": 239,
@@ -115,8 +115,8 @@
   },
   "uxj838238:20240496": {
     "max_pages": 383,
-    "current_page": 39,
-    "remaining_pages": 346
+    "current_page": 131,
+    "remaining_pages": 345
   },
   "uxj838238:20250496": {
     "max_pages": 64,
@@ -170,8 +170,8 @@
   },
   "uxj838238:19920497": {
     "max_pages": 7088,
-    "current_page": 847,
-    "remaining_pages": 6243
+    "current_page": 848,
+    "remaining_pages": 6242
   },
   "uxj838238:19960497": {
     "max_pages": 21,
@@ -238,5 +238,5 @@
     "max_pages": 50,
     "current_page": 1
   },
-  "timestamp": "2026-12-08 07:38:51"
+  "timestamp": "2026-12-08 12:40:52"
 }

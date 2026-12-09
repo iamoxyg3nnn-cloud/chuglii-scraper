@@ -2,22 +2,22 @@
   "total_ingested": 0,
   "madouer:1": {
     "max_pages": 1177,
-    "current_page": 108,
+    "current_page": 111,
     "remaining_pages": 1126
   },
   "madouer:3": {
     "max_pages": 962,
-    "current_page": 107,
+    "current_page": 110,
     "remaining_pages": 918
   },
   "madouer:4": {
     "max_pages": 290,
-    "current_page": 107,
+    "current_page": 110,
     "remaining_pages": 243
   },
   "madouer:5": {
     "max_pages": 2378,
-    "current_page": 106,
+    "current_page": 109,
     "remaining_pages": 2322
   },
   "madouer:6": {
@@ -56,7 +56,7 @@
   },
   "madouer:14": {
     "max_pages": 102,
-    "current_page": 98,
+    "current_page": 100,
     "remaining_pages": 61
   },
   "madouer:15": {
@@ -78,17 +78,17 @@
   },
   "madouer:22": {
     "max_pages": 612,
-    "current_page": 91,
+    "current_page": 93,
     "remaining_pages": 567
   },
   "madouer:31": {
     "max_pages": 164,
-    "current_page": 90,
+    "current_page": 92,
     "remaining_pages": 124
   },
   "madouer:32": {
     "max_pages": 157,
-    "current_page": 87,
+    "current_page": 89,
     "remaining_pages": 118
   },
   "dasj91:aifl": {
@@ -167,8 +167,8 @@
     "remaining_pages": 23
   },
   "madouhd:cate18": {
-    "max_pages": 249,
-    "current_page": 50,
+    "max_pages": 50,
+    "current_page": 51,
     "remaining_pages": 221
   },
   "madouhd:cate19": {
@@ -177,7 +177,7 @@
   },
   "madouhd:cate20": {
     "max_pages": 108,
-    "current_page": 49,
+    "current_page": 51,
     "remaining_pages": 79
   },
   "madouhd:cate21": {
@@ -221,7 +221,7 @@
   },
   "madouhd:cate9": {
     "max_pages": 227,
-    "current_page": 42,
+    "current_page": 44,
     "remaining_pages": 202
   },
   "madouhd:cate27": {
@@ -315,12 +315,12 @@
   },
   "madouhd:cate55": {
     "max_pages": 475,
-    "current_page": 32,
+    "current_page": 33,
     "remaining_pages": 462
   },
   "madouhd:cate56": {
     "max_pages": 162,
-    "current_page": 31,
+    "current_page": 32,
     "remaining_pages": 150
   },
   "madouhd:cate57": {
@@ -847,5 +847,5 @@
     "max_pages": 4097,
     "current_page": 4
   },
-  "timestamp": "2026-12-09 17:49:00"
+  "timestamp": "2026-12-09 22:24:32"
 }

@@ -3,32 +3,32 @@
   "uxj838238:20110496": {
     "max_pages": 1140,
     "stall_count": 0,
-    "current_page": 88,
-    "remaining_pages": 1057
+    "current_page": 91,
+    "remaining_pages": 1053
   },
   "uxj838238:20030496": {
     "max_pages": 693,
     "stall_count": 0,
-    "current_page": 89,
-    "remaining_pages": 607
+    "current_page": 92,
+    "remaining_pages": 605
   },
   "uxj838238:20040496": {
     "max_pages": 1044,
     "stall_count": 0,
-    "current_page": 78,
-    "remaining_pages": 968
+    "current_page": 81,
+    "remaining_pages": 967
   },
   "uxj838238:20050496": {
     "max_pages": 1976,
     "stall_count": 0,
-    "current_page": 76,
-    "remaining_pages": 1902
+    "current_page": 78,
+    "remaining_pages": 1901
   },
   "uxj838238:20090496": {
     "max_pages": 2444,
     "stall_count": 0,
-    "current_page": 72,
-    "remaining_pages": 2374
+    "current_page": 74,
+    "remaining_pages": 2373
   },
   "uxj838238:20100496": {
     "max_pages": 231,
@@ -44,8 +44,8 @@
   },
   "uxj838238:20080496": {
     "max_pages": 661,
-    "current_page": 162,
-    "remaining_pages": 546
+    "current_page": 434,
+    "remaining_pages": 500
   },
   "uxj838238:20120496": {
     "max_pages": 396,
@@ -70,8 +70,8 @@
   },
   "uxj838238:20150496": {
     "max_pages": 1291,
-    "current_page": 58,
-    "remaining_pages": 1235
+    "current_page": 59,
+    "remaining_pages": 1234
   },
   "uxj838238:20160496": {
     "max_pages": 167,
@@ -80,7 +80,7 @@
   },
   "uxj838238:20170496": {
     "max_pages": 968,
-    "current_page": 53,
+    "current_page": 55,
     "remaining_pages": 916
   },
   "uxj838238:20180496": {
@@ -100,7 +100,7 @@
   },
   "uxj838238:20210496": {
     "max_pages": 766,
-    "current_page": 49,
+    "current_page": 51,
     "remaining_pages": 718
   },
   "uxj838238:20220496": {
@@ -170,7 +170,7 @@
   },
   "uxj838238:19920497": {
     "max_pages": 7088,
-    "current_page": 852,
+    "current_page": 854,
     "remaining_pages": 6237
   },
   "uxj838238:19960497": {
@@ -238,5 +238,5 @@
     "max_pages": 50,
     "current_page": 1
   },
-  "timestamp": "2026-12-09 17:39:50"
+  "timestamp": "2026-12-09 22:48:21"
 }

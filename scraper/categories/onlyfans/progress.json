@@ -17,27 +17,27 @@
       "upserted": 0,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-09T02:28:01.798736+00:00",
-      "finished_at": "2026-12-09T02:28:02.519817+00:00"
+      "started_at": "2026-12-09T08:09:41.103814+00:00",
+      "finished_at": "2026-12-09T08:09:41.869828+00:00"
     },
     "sheeshfans": {
       "site": "sheeshfans",
       "mode": "resume",
       "status": "completed",
-      "start_page": 510,
-      "end_page": 510,
-      "current_page": 510,
+      "start_page": 514,
+      "end_page": 514,
+      "current_page": 514,
       "pages_crawled": 1,
       "items_found": 20,
-      "items_new": 1,
+      "items_new": 20,
       "items_merged": 0,
-      "skipped_known": 19,
+      "skipped_known": 0,
       "skipped_unresolved": 0,
-      "upserted": 1,
+      "upserted": 20,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-09T02:27:54.748133+00:00",
-      "finished_at": "2026-12-09T02:27:59.905197+00:00"
+      "started_at": "2026-12-09T08:09:21.385109+00:00",
+      "finished_at": "2026-12-09T08:09:38.716283+00:00"
     },
     "borntobefuck": {
       "site": "borntobefuck",
@@ -55,27 +55,27 @@
       "upserted": 0,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-09T02:28:04.139565+00:00",
-      "finished_at": "2026-12-09T02:28:04.902851+00:00"
+      "started_at": "2026-12-09T08:09:43.856116+00:00",
+      "finished_at": "2026-12-09T08:09:44.922439+00:00"
     },
     "influencersgonewild": {
       "site": "influencersgonewild",
       "mode": "resume",
       "status": "completed",
-      "start_page": 488,
-      "end_page": 488,
-      "current_page": 488,
+      "start_page": 492,
+      "end_page": 492,
+      "current_page": 492,
       "pages_crawled": 1,
       "items_found": 14,
-      "items_new": 0,
+      "items_new": 12,
       "items_merged": 0,
-      "skipped_known": 13,
-      "skipped_unresolved": 1,
-      "upserted": 0,
+      "skipped_known": 0,
+      "skipped_unresolved": 0,
+      "upserted": 12,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-09T02:27:49.451742+00:00",
-      "finished_at": "2026-12-09T02:27:53.478261+00:00"
+      "started_at": "2026-12-09T08:08:59.189111+00:00",
+      "finished_at": "2026-12-09T08:09:19.915260+00:00"
     }
   },
   "started_at": "2026-11-23T18:25:28.119231+00:00",
@@ -88,10 +88,10 @@
   ],
   "pages_per_site": 1,
   "dry_run": true,
-  "updated_at": "2026-12-09T02:28:05.158280+00:00",
-  "finished_at": "2026-12-09T02:28:05Z",
+  "updated_at": "2026-12-09T08:09:45.274595+00:00",
+  "finished_at": "2026-12-09T08:09:45Z",
   "totals": {
-    "upserted": 2
+    "upserted": 32
   },
   "failed_sites": [],
   "degraded_sites": []

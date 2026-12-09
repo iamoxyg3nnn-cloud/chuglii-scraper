@@ -4,7 +4,7 @@
       "completed": false,
       "max_pages": 1655,
       "stall_count": 0,
-      "current_page": 1013
+      "current_page": 1016
     },
     "popular": {
       "completed": true,
@@ -15,23 +15,23 @@
       "completed": false,
       "max_pages": 6555,
       "stall_count": 0,
-      "current_page": 1011
+      "current_page": 1014
     },
     "uncensored-jav": {
       "completed": false,
       "max_pages": 1958,
       "stall_count": 0,
-      "current_page": 1012
+      "current_page": 1015
     },
     "reducing-mosaic": {
       "completed": false,
       "max_pages": 4692,
       "stall_count": 0,
-      "current_page": 1011
+      "current_page": 1014
     }
   },
   "stats": {
-    "last_sync": "2026-12-08T22:20:26Z",
-    "total_ingested": 38435
+    "last_sync": "2026-12-09T02:58:59Z",
+    "total_ingested": 38699
   }
 }

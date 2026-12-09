@@ -17,16 +17,16 @@
       "upserted": 0,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-08T22:20:56.854356+00:00",
-      "finished_at": "2026-12-08T22:20:57.738118+00:00"
+      "started_at": "2026-12-09T02:28:01.798736+00:00",
+      "finished_at": "2026-12-09T02:28:02.519817+00:00"
     },
     "sheeshfans": {
       "site": "sheeshfans",
       "mode": "resume",
       "status": "completed",
-      "start_page": 507,
-      "end_page": 507,
-      "current_page": 507,
+      "start_page": 510,
+      "end_page": 510,
+      "current_page": 510,
       "pages_crawled": 1,
       "items_found": 20,
       "items_new": 1,
@@ -36,8 +36,8 @@
       "upserted": 1,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-08T22:20:49.019919+00:00",
-      "finished_at": "2026-12-08T22:20:54.533050+00:00"
+      "started_at": "2026-12-09T02:27:54.748133+00:00",
+      "finished_at": "2026-12-09T02:27:59.905197+00:00"
     },
     "borntobefuck": {
       "site": "borntobefuck",
@@ -55,8 +55,8 @@
       "upserted": 0,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-08T22:21:01.723210+00:00",
-      "finished_at": "2026-12-08T22:21:02.896202+00:00"
+      "started_at": "2026-12-09T02:28:04.139565+00:00",
+      "finished_at": "2026-12-09T02:28:04.902851+00:00"
     },
     "influencersgonewild": {
       "site": "influencersgonewild",
@@ -74,8 +74,8 @@
       "upserted": 0,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-08T22:20:44.439754+00:00",
-      "finished_at": "2026-12-08T22:20:47.436300+00:00"
+      "started_at": "2026-12-09T02:27:49.451742+00:00",
+      "finished_at": "2026-12-09T02:27:53.478261+00:00"
     }
   },
   "started_at": "2026-11-23T18:25:28.119231+00:00",
@@ -88,8 +88,8 @@
   ],
   "pages_per_site": 1,
   "dry_run": true,
-  "updated_at": "2026-12-08T22:21:03.298046+00:00",
-  "finished_at": "2026-12-08T22:21:03Z",
+  "updated_at": "2026-12-09T02:28:05.158280+00:00",
+  "finished_at": "2026-12-09T02:28:05Z",
   "totals": {
     "upserted": 2
   },

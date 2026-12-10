@@ -1,13 +1,13 @@
 {
   "influencersgonewild": {
     "max_pages": 502,
-    "stall_count": 1,
+    "stall_count": 4,
     "current_page": 501
   },
   "sheeshfans": {
-    "max_pages": 821,
+    "max_pages": 823,
     "stall_count": 0,
-    "current_page": 528
+    "current_page": 531
   },
   "borntobefuck": {
     "max_pages": 80,
@@ -20,5 +20,5 @@
   },
   "total_ingested": 0,
   "total_merged": 0,
-  "timestamp": "2026-12-10 08:24:56"
+  "timestamp": "2026-12-10 12:36:12"
 }

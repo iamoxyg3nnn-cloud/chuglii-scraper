@@ -17,8 +17,8 @@
       "upserted": 0,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-09T22:52:03.145650+00:00",
-      "finished_at": "2026-12-09T22:52:26.104541+00:00"
+      "started_at": "2026-12-10T00:49:29.179840+00:00",
+      "finished_at": "2026-12-10T00:50:38.142839+00:00"
     },
     "fangsung:国产": {
       "category": "fangsung:国产",
@@ -27,17 +27,17 @@
       "start_page": 1,
       "end_page": 1,
       "current_page": 0,
-      "pages_crawled": 1,
-      "items_found": 20,
+      "pages_crawled": 0,
+      "items_found": 0,
       "items_new": 0,
-      "skipped_known": 20,
+      "skipped_known": 0,
       "skipped_dead": 0,
       "skipped_unresolved": 0,
       "upserted": 0,
-      "errors": 0,
-      "last_error": null,
-      "started_at": "2026-12-09T22:52:29.660419+00:00",
-      "finished_at": "2026-12-09T22:52:31.937461+00:00"
+      "errors": 1,
+      "last_error": "listing unavailable on page 1: HTTP 403 on https://www.fangsung.com/a%E7%89%87/search/%E5%9B%BD%E4%BA%A7?page=1",
+      "started_at": "2026-12-10T00:50:54.742671+00:00",
+      "finished_at": "2026-12-10T00:52:05.143677+00:00"
     },
     "fangsung:大陆": {
       "category": "fangsung:大陆",
@@ -55,8 +55,8 @@
       "upserted": 0,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-09T22:55:17.886297+00:00",
-      "finished_at": "2026-12-09T22:55:19.776714+00:00"
+      "started_at": "2026-12-10T00:57:29.742293+00:00",
+      "finished_at": "2026-12-10T00:57:49.362435+00:00"
     },
     "fangsung:欧美": {
       "category": "fangsung:欧美",
@@ -74,8 +74,8 @@
       "upserted": 0,
       "errors": 1,
       "last_error": "listing unavailable on page 1: HTTP 403 on https://www.fangsung.com/a%E7%89%87/search/%E6%AC%A7%E7%BE%8E?page=1",
-      "started_at": "2026-12-09T22:52:32.306131+00:00",
-      "finished_at": "2026-12-09T22:53:44.227021+00:00"
+      "started_at": "2026-12-10T00:52:05.976181+00:00",
+      "finished_at": "2026-12-10T00:53:26.658589+00:00"
     },
     "fangsung:泰国": {
       "category": "fangsung:泰国",
@@ -93,8 +93,8 @@
       "upserted": 0,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-09T22:54:34.941763+00:00",
-      "finished_at": "2026-12-09T22:55:04.032220+00:00"
+      "started_at": "2026-12-10T00:56:02.992193+00:00",
+      "finished_at": "2026-12-10T00:56:15.244686+00:00"
     },
     "fangsung:越南": {
       "category": "fangsung:越南",
@@ -112,8 +112,8 @@
       "upserted": 0,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-09T22:55:04.398149+00:00",
-      "finished_at": "2026-12-09T22:55:17.472158+00:00"
+      "started_at": "2026-12-10T00:56:15.729527+00:00",
+      "finished_at": "2026-12-10T00:57:28.919348+00:00"
     },
     "fangsung:韩国": {
       "category": "fangsung:韩国",
@@ -122,17 +122,17 @@
       "start_page": 1,
       "end_page": 1,
       "current_page": 0,
-      "pages_crawled": 1,
-      "items_found": 20,
+      "pages_crawled": 0,
+      "items_found": 0,
       "items_new": 0,
-      "skipped_known": 20,
+      "skipped_known": 0,
       "skipped_dead": 0,
       "skipped_unresolved": 0,
       "upserted": 0,
-      "errors": 0,
-      "last_error": null,
-      "started_at": "2026-12-09T22:53:44.613425+00:00",
-      "finished_at": "2026-12-09T22:54:30.216459+00:00"
+      "errors": 1,
+      "last_error": "listing unavailable on page 1: HTTP 403 on https://www.fangsung.com/a%E7%89%87/search/%E9%9F%A9%E5%9B%BD?page=1",
+      "started_at": "2026-12-10T00:53:27.491115+00:00",
+      "finished_at": "2026-12-10T00:54:40.840495+00:00"
     },
     "fangsung:香港": {
       "category": "fangsung:香港",
@@ -141,17 +141,17 @@
       "start_page": 1,
       "end_page": 1,
       "current_page": 0,
-      "pages_crawled": 1,
-      "items_found": 20,
+      "pages_crawled": 0,
+      "items_found": 0,
       "items_new": 0,
-      "skipped_known": 20,
+      "skipped_known": 0,
       "skipped_dead": 0,
       "skipped_unresolved": 0,
       "upserted": 0,
-      "errors": 0,
-      "last_error": null,
-      "started_at": "2026-12-09T22:54:30.657892+00:00",
-      "finished_at": "2026-12-09T22:54:34.376043+00:00"
+      "errors": 1,
+      "last_error": "listing unavailable on page 1: HTTP 403 on https://www.fangsung.com/a%E7%89%87/search/%E9%A6%99%E6%B8%AF?page=1",
+      "started_at": "2026-12-10T00:54:41.485922+00:00",
+      "finished_at": "2026-12-10T00:56:02.159528+00:00"
     },
     "fangsung:中国AV": {
       "category": "fangsung:中国AV",
@@ -169,27 +169,27 @@
       "upserted": 0,
       "errors": 0,
       "last_error": null,
-      "started_at": "2026-12-09T22:52:26.590317+00:00",
-      "finished_at": "2026-12-09T22:52:29.256766+00:00"
+      "started_at": "2026-12-10T00:50:38.951450+00:00",
+      "finished_at": "2026-12-10T00:50:54.288479+00:00"
     },
     "fangsung:日本AV": {
       "category": "fangsung:日本AV",
       "mode": "resume",
       "status": "completed",
-      "start_page": 195,
-      "end_page": 195,
+      "start_page": 196,
+      "end_page": 196,
       "current_page": 195,
-      "pages_crawled": 1,
-      "items_found": 20,
-      "items_new": 17,
+      "pages_crawled": 0,
+      "items_found": 0,
+      "items_new": 0,
       "skipped_known": 0,
       "skipped_dead": 0,
-      "skipped_unresolved": 3,
-      "upserted": 17,
-      "errors": 0,
-      "last_error": null,
-      "started_at": "2026-12-09T22:49:20.961111+00:00",
-      "finished_at": "2026-12-09T22:52:02.630398+00:00"
+      "skipped_unresolved": 0,
+      "upserted": 0,
+      "errors": 1,
+      "last_error": "listing unavailable on page 196: HTTP 403 on https://www.fangsung.com/a%E7%89%87/search/%E6%97%A5%E6%9C%ACAV?page=196",
+      "started_at": "2026-12-10T00:48:03.354389+00:00",
+      "finished_at": "2026-12-10T00:49:28.492608+00:00"
     }
   },
   "started_at": "2026-11-25T13:52:42.800733+00:00",
@@ -206,10 +206,10 @@
     "越南",
     "大陆"
   ],
-  "updated_at": "2026-12-09T22:55:20.209770+00:00",
-  "finished_at": "2026-12-09T22:55:20Z",
+  "updated_at": "2026-12-10T00:57:49.842511+00:00",
+  "finished_at": "2026-12-10T00:57:49Z",
   "totals": {
-    "upserted": 17
+    "upserted": 0
   },
   "failed_sites": [],
   "degraded_sites": []
